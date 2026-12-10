@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mollion · the birthday dive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root {
     --navy: #0c1a30;
@@ -59,8 +59,8 @@
   /* ---------- title (lives in the sky) ---------- */
   #title { position: absolute; z-index: 2; left: 0; width: 100%; text-align: center; }
   .logo {
-    font-family: var(--pix); font-weight: 700; margin: 0; line-height: 1;
-    font-size: clamp(54px, 10vw, 120px); letter-spacing: 6px; color: #fff;
+    font-family: "Press Start 2P", var(--pix); font-weight: 400; margin: 0; line-height: 1;
+    font-size: clamp(40px, 8.5vw, 104px); letter-spacing: 4px; color: #fff;
     text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--navy);
   }
   .sub { font-family: var(--pix); font-size: 24px; letter-spacing: 10px; color: var(--navy2); margin-top: 26px; }
@@ -190,7 +190,7 @@
 <div class="panel" id="qcard">
   <div class="qn" id="qn"></div>
   <div class="q" id="q"></div>
-  <div class="hint">▼ the rarer the answer, the deeper you go ▼</div>
+  <div class="hint">▼ the mollier the answer, the deeper you go ▼</div>
 </div>
 
 <div id="bar">
@@ -511,7 +511,7 @@ function buildWorld() {
   $("start").style.top = SURF + 90 + "px";
   $("diveNo").style.top = SURF + 196 + "px";
   $("rules").textContent =
-    `${QUESTIONS.length} prompt${QUESTIONS.length > 1 ? "s" : ""} · ${SECONDS} seconds each · rarer answers sink deeper`;
+    `${QUESTIONS.length} prompt${QUESTIONS.length > 1 ? "s" : ""} · ${SECONDS} seconds each · mollier answers sink deeper`;
 
   // surface + boat
   const s = document.createElement("div"); s.className = "surface"; s.style.top = SURF - 4 + "px"; W.appendChild(s);
