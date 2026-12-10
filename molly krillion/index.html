@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mollion · the birthday dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0c1a30;
+    --navy2: #1b3358;
+    --pink: #ff5c8a;
+    --gold: #ffcf4a;
+    --ice: #e9f6ff;
+    --mute: #8fb3d4;
+    --pix: "Silkscreen", "Courier New", monospace;
+    --mono: "VT323", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--navy); }
+  body { font-family: var(--mono); color: var(--ice); }
+  body::after { /* CRT scanlines */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(rgba(0,0,0,.07) 0 1px, transparent 1px 3px);
+  }
+  .px { position: absolute; image-rendering: pixelated; }
+
+  /* ---------- the scrolling world ---------- */
+  #world { position: fixed; left: 0; top: 0; width: 100%; will-change: transform; }
+  #sea { position: absolute; inset: 0; }
+  .surface {
+    position: absolute; left: 0; width: 100%; height: 8px;
+    background: repeating-linear-gradient(90deg, #7cc4ec 0 24px, #5aa8dc 24px 48px);
+    animation: waves 3s linear infinite;
+  }
+  @keyframes waves { to { background-position: 48px 0; } }
+  .zone {
+    position: absolute; left: 6%; font-family: var(--mono); font-size: 22px;
+    letter-spacing: 3px; color: rgba(233,246,255,.45);
+  }
+  .tick { position: absolute; right: 18px; font-size: 16px; color: rgba(233,246,255,.4); }
+  .tick::after { content: ""; display: inline-block; width: 14px; height: 2px; background: currentColor; margin-left: 6px; vertical-align: middle; }
+  #ruler { position: absolute; right: 18px; width: 2px; background: rgba(233,246,255,.2); }
+  .dot { position: absolute; width: 3px; height: 3px; background: rgba(233,246,255,.35); }
+  .fish { animation: swim linear infinite; }
+  @keyframes swim { from { transform: translateX(105vw); } to { transform: translateX(-15vw); } }
+  .jelly { animation: bob 4s ease-in-out infinite; filter: drop-shadow(0 0 8px #ff8fd0); }
+  @keyframes bob { 50% { transform: translateY(-24px); } }
+  #krill { z-index: 5; transition: none; filter: drop-shadow(0 0 6px rgba(255,92,138,.6)); }
+  #krill.gold { filter: drop-shadow(0 0 10px #ffcf4a) drop-shadow(0 0 22px #ffcf4a); animation: flash .6s steps(2) 3; }
+  @keyframes flash { 50% { filter: brightness(2.2) drop-shadow(0 0 30px #fff); } }
+  #krill.idle { animation: bob 2.4s ease-in-out infinite; }
+  #you {
+    position: absolute; right: 22px; font-family: var(--pix); font-size: 12px; color: var(--pink);
+  }
+  #you::after { content: " ◀"; }
+
+  /* ---------- title (lives in the sky) ---------- */
+  #title { position: absolute; z-index: 2; left: 0; width: 100%; text-align: center; }
+  .logo {
+    font-family: var(--pix); font-weight: 700; margin: 0; line-height: 1;
+    font-size: clamp(54px, 10vw, 120px); letter-spacing: 6px; color: #fff;
+    text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--navy);
+  }
+  .sub { font-family: var(--pix); font-size: 24px; letter-spacing: 10px; color: var(--navy2); margin-top: 26px; }
+  .rules { font-size: 24px; letter-spacing: 2px; color: #4a6f93; margin-top: 18px; }
+
+  /* ---------- chunky pixel panels & buttons ---------- */
+  .panel {
+    background: var(--navy); color: var(--ice);
+    clip-path: polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px));
+  }
+  .btn {
+    font-family: var(--pix); font-size: 22px; letter-spacing: 6px; cursor: pointer;
+    color: var(--ice); background: var(--navy); padding: 18px 40px;
+    border: 4px solid var(--gold); box-shadow: 0 0 0 4px var(--navy), 0 0 24px rgba(255,207,74,.35);
+  }
+  .btn:hover { background: var(--navy2); }
+  .btn:active { transform: translateY(3px); }
+  #start { position: absolute; left: 50%; transform: translateX(-50%); width: min(720px, 86vw); font-size: 28px; padding: 26px; }
+  #start:active { transform: translate(-50%, 3px); }
+  .tiny { white-space: nowrap; font-family: var(--pix); font-size: 13px; letter-spacing: 3px; color: var(--mute); position: absolute; left: 50%; transform: translateX(-50%); }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+    width: min(900px, 94vw); display: flex; justify-content: space-between; align-items: center;
+    opacity: 0; transition: opacity .5s; pointer-events: none;
+  }
+  #hud.on { opacity: 1; }
+  .gauge { padding: 10px 22px 8px; min-width: 150px; }
+  .gauge label { font-family: var(--pix); font-size: 11px; letter-spacing: 4px; color: var(--mute); display: block; }
+  .gauge b { font-family: var(--pix); font-size: 30px; font-weight: 400; color: #7fe3ff; }
+  .gauge.right { text-align: right; }
+  .gauge.right b { color: var(--pink); }
+  .pips { display: flex; gap: 4px; justify-content: center; }
+  .pips i { width: 18px; height: 18px; background: var(--navy); border: 2px solid var(--navy2); }
+  .pips i.now { background: var(--pink); }
+  .pips i.done { background: var(--gold); }
+  .pcount { font-family: var(--pix); font-size: 11px; letter-spacing: 4px; color: var(--navy2); text-align: center; margin-top: 4px; }
+
+  /* ---------- question card + answer bar ---------- */
+  #qcard {
+    position: fixed; z-index: 20; left: 50%; top: 24vh; transform: translateX(-50%);
+    width: min(680px, 90vw); padding: 26px 34px 22px; display: none;
+  }
+  #qcard .qn { font-family: var(--pix); font-size: 15px; letter-spacing: 6px; color: var(--pink); }
+  #qcard .q { font-family: var(--pix); font-size: clamp(24px, 3.6vw, 38px); margin: 14px 0 12px; line-height: 1.15; }
+  #qcard .hint { font-size: 20px; letter-spacing: 3px; color: var(--mute); }
+
+  #bar {
+    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 22px 0 30px;
+    background: linear-gradient(transparent, rgba(4,10,22,.9) 40%);
+    display: none; justify-content: center; align-items: center; gap: 14px;
+  }
+  #timer { position: relative; width: 66px; height: 66px; }
+  #timer svg { transform: rotate(-90deg); }
+  #timer span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pix); font-size: 22px; color: #7fe3ff; }
+  #timer.low span { color: var(--pink); }
+  #guess {
+    width: min(560px, 60vw); font-family: var(--mono); font-size: 30px; letter-spacing: 2px;
+    padding: 12px 18px; background: var(--navy); color: var(--ice);
+    border: 3px solid #7fe3ff; outline: none;
+  }
+  #dive { font-size: 22px; padding: 16px 26px; background: var(--pink); color: var(--navy); border-color: var(--pink); box-shadow: 0 0 0 4px var(--navy); }
+  #dive:hover { background: #ff7aa0; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+  #oops { position: fixed; z-index: 20; bottom: 118px; width: 100%; text-align: center; font-size: 22px; color: var(--gold); letter-spacing: 2px; }
+
+  /* ---------- result ---------- */
+  #result {
+    position: fixed; z-index: 20; left: 50%; top: 64%; transform: translate(-50%, -50%);
+    text-align: center; width: min(760px, 94vw); display: none;
+  }
+  #result.show, #final.show { display: block; animation: rise .5s ease-out; }
+  @keyframes rise { from { opacity: 0; margin-top: 30px; } }
+  .fix { font-size: 22px; color: var(--mute); letter-spacing: 2px; }
+  .fix s { opacity: .7; }
+  .tier { font-family: var(--pix); font-size: clamp(38px, 6vw, 64px); letter-spacing: 8px; color: #cfe6f7; text-shadow: 4px 4px 0 var(--navy); margin: 4px 0; }
+  .tier.legend {
+    color: var(--gold); text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--navy);
+    animation: glow 1.2s steps(2) infinite; letter-spacing: 4px;
+  }
+  @keyframes glow { 50% { color: #fff; } }
+  .said { font-family: var(--pix); font-size: clamp(22px, 3vw, 30px); letter-spacing: 3px; margin: 10px 0 18px; }
+  .pts { font-family: var(--pix); font-size: 26px; letter-spacing: 3px; }
+  .pts em { font-style: normal; color: var(--gold); }
+  .note { font-size: 24px; letter-spacing: 4px; color: var(--mute); margin-top: 14px; }
+  #next { margin-top: 30px; }
+
+  /* ---------- final ---------- */
+  #final {
+    position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(640px, 92vw); padding: 34px; text-align: center; display: none;
+  }
+  #final h2 { font-family: var(--pix); font-size: clamp(28px, 4.5vw, 44px); color: var(--gold); margin: 0 0 6px; text-shadow: 3px 3px 0 var(--pink); }
+  #final .big { font-family: var(--pix); font-size: 64px; color: var(--pink); margin: 6px 0; }
+  #final p { font-size: 24px; letter-spacing: 2px; color: var(--mute); margin: 6px 0; }
+  #again, #share { margin-top: 20px; }
+  .btnrow { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  #share { background: var(--pink); color: var(--navy); border-color: var(--pink); }
+  #share:hover { background: #ff7aa0; }
+  .emojis { font-size: 30px; letter-spacing: 4px; margin: 10px 0 0; }
+
+  .confetti { position: fixed; top: -30px; font-size: 28px; z-index: 40; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<div id="world">
+  <div id="sea"></div>
+  <div id="title">
+    <h1 class="logo">MOLLION</h1>
+    <div class="sub">THE BIRTHDAY DIVE</div>
+    <div class="rules" id="rules"></div>
+  </div>
+  <button class="btn" id="start">▼ TAKE THE PLUNGE ▼</button>
+  <div class="tiny" id="diveNo">DIVE #12 · MOLLY'S BIRTHDAY EDITION</div>
+</div>
+
+<div id="hud">
+  <div class="panel gauge"><label>DEPTH</label><b id="depth">0m</b></div>
+  <div><div class="pips" id="pips"></div><div class="pcount" id="pcount"></div></div>
+  <div class="panel gauge right"><label>SCORE</label><b id="score">0</b></div>
+</div>
+
+<div class="panel" id="qcard">
+  <div class="qn" id="qn"></div>
+  <div class="q" id="q"></div>
+  <div class="hint">▼ the rarer the answer, the deeper you go ▼</div>
+</div>
+
+<div id="bar">
+  <div id="timer">
+    <svg width="66" height="66"><circle cx="33" cy="33" r="28" fill="#0c1a30" stroke="#1b3358" stroke-width="5"/>
+      <circle id="ring" cx="33" cy="33" r="28" fill="none" stroke="#7fe3ff" stroke-width="5" stroke-dasharray="176" stroke-dashoffset="0"/></svg>
+    <span id="secs">25</span>
+  </div>
+  <form id="form" autocomplete="off" style="display:flex;gap:14px">
+    <input id="guess" placeholder="type your answer…">
+    <button class="btn" id="dive" type="submit">DIVE</button>
+  </form>
+</div>
+<div id="oops"></div>
+
+<div id="result">
+  <div class="fix" id="fix"></div>
+  <div class="tier" id="tier"></div>
+  <div class="said" id="said"></div>
+  <div class="pts" id="pts"></div>
+  <div class="note" id="note"></div>
+  <button class="btn" id="next">NEXT ▼</button>
+</div>
+
+<div class="panel" id="final">
+  <h2>HAPPY BIRTHDAY MOLLY!</h2>
+  <p>final score</p>
+  <div class="big" id="ftotal"></div>
+  <p id="fdeep"></p>
+  <p id="fnote"></p>
+  <div class="emojis" id="femoji"></div>
+  <div class="btnrow">
+    <button class="btn" id="share">SHARE</button>
+    <button class="btn" id="again">DIVE AGAIN ▼</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   QUESTIONS — add more objects to this list to add more questions.
+
+   prompt:   the question text
+   answers:  every accepted answer
+     name:     how it's displayed (the "corrected" version)
+     aliases:  other things people might type that should correct to it
+     pct:      what % of "players" gave this answer — rarer = sinks deeper
+     krillion: true  →  the ONE-IN-A-KRILLION answer (sinks to the very bottom)
+   ===================================================================== */
+const QUESTIONS = [
+  {
+    prompt: "Name someone born on December 13",
+    answers: [
+      { name: "Molly Hill", aliases: ["molly", "mol", "molls", "hill"], krillion: true },
+      { name: "Taylor Swift", aliases: ["taylor", "swift", "tswift", "t swift", "tay"], pct: 71.4 },
+      { name: "Jamie Foxx", aliases: ["jamie fox", "foxx"], pct: 9.8 },
+      { name: "Dick Van Dyke", aliases: ["van dyke", "dick van dike"], pct: 6.2 },
+      { name: "Steve Buscemi", aliases: ["buscemi"], pct: 4.1 },
+      { name: "Amy Lee", aliases: [], pct: 2.6 },
+      { name: "Christopher Plummer", aliases: ["plummer"], pct: 1.9 },
+      { name: "Mary Todd Lincoln", aliases: ["mary lincoln"], pct: 1.3 },
+      { name: "Tom DeLonge", aliases: ["delonge"], pct: 0.9 },
+      { name: "Ted Nugent", aliases: ["nugent"], pct: 0.7 },
+    ],
+  },
+  {
+    prompt: "Name a Taylor Swift song",
+    answers: [
+      { name: "You Belong With Me", aliases: ["ybwm", "you belong to me", "you belong with me taylors version"], krillion: true,
+        note: "molly's all-time favorite. obviously the only right answer." },
+      // PLANKTON (15%+)
+      { name: "Shake It Off", aliases: ["shake it off"], pct: 21.3 },
+      { name: "Love Story", aliases: [], pct: 16.8 },
+      // SCHOOLER (5–15%)
+      { name: "Anti-Hero", aliases: ["antihero", "anti hero"], pct: 11.2 },
+      { name: "Blank Space", aliases: [], pct: 8.9 },
+      { name: "Cruel Summer", aliases: [], pct: 7.4 },
+      { name: "The Fate of Ophelia", aliases: ["fate of ophelia", "ophelia"], pct: 6.1 },
+      { name: "We Are Never Ever Getting Back Together", aliases: ["we are never getting back together", "wanegbt", "never ever getting back together"], pct: 5.3 },
+      // RARE (1.5–5%)
+      { name: "All Too Well", aliases: ["atw", "all too well 10 minute version"], pct: 4.4 },
+      { name: "Style", aliases: [], pct: 3.6 },
+      { name: "Cardigan", aliases: [], pct: 2.9 },
+      { name: "Look What You Made Me Do", aliases: ["lwymmd"], pct: 2.5 },
+      { name: "Fortnight", aliases: [], pct: 2.1 },
+      { name: "Wildest Dreams", aliases: [], pct: 1.8 },
+      { name: "22", aliases: ["twenty two", "twentytwo"], pct: 1.6 },
+      // DEEP CUT (under 1.5%)
+      { name: "Mastermind", aliases: [], pct: 1.3 },
+      { name: "Our Song", aliases: [], pct: 1.1 },
+      { name: "Enchanted", aliases: [], pct: 1.0 },
+      { name: "The Last Great American Dynasty", aliases: ["last great american dynasty", "tlgad"], pct: 0.8 },
+      { name: "Mary's Song (Oh My My My)", aliases: ["marys song", "oh my my my"], pct: 0.6 },
+    ],
+    // every other song counts too — each is a deep cut with a tiny made-up %
+    deepCuts: [
+      "Tim McGraw", "Picture to Burn", "Teardrops on My Guitar", "Should've Said No", "A Place in This World",
+      "Cold As You", "Stay Beautiful", "The Outside", "Tied Together with a Smile", "Invisible", "A Perfectly Good Heart",
+      "Fearless", "Fifteen", "Hey Stephen", "White Horse", "Breathe", "Tell Me Why", "You're Not Sorry",
+      "The Way I Loved You", "Forever & Always", "The Best Day", "Change", "Jump Then Fall", "Untouchable",
+      "Come In with the Rain", "Superstar", "Mr. Perfectly Fine", "Mine", "Sparks Fly", "Back to December",
+      "Speak Now", "Dear John", "Mean", "The Story of Us", "Never Grow Up", "Better Than Revenge", "Innocent",
+      "Haunted", "Last Kiss", "Long Live", "Ours", "State of Grace", "Red", "Treacherous", "I Knew You Were Trouble",
+      "I Almost Do", "Stay Stay Stay", "The Last Time", "Holy Ground", "Sad Beautiful Tragic", "The Lucky One",
+      "Everything Has Changed", "Starlight", "Begin Again", "Nothing New", "Message in a Bottle",
+      "Welcome to New York", "Out of the Woods", "All You Had to Do Was Stay", "I Wish You Would", "Bad Blood",
+      "How You Get the Girl", "This Love", "I Know Places", "Clean", "New Romantics", "Is It Over Now?",
+      "Say Don't Go", "Now That We Don't Talk", "...Ready for It?", "End Game", "I Did Something Bad",
+      "Don't Blame Me", "Delicate", "So It Goes...", "Gorgeous", "Getaway Car", "King of My Heart",
+      "Dancing with Our Hands Tied", "Dress", "This Is Why We Can't Have Nice Things", "Call It What You Want",
+      "New Year's Day", "I Forgot That You Existed", "Lover", "The Man", "The Archer", "I Think He Knows",
+      "Miss Americana & the Heartbreak Prince", "Paper Rings", "Cornelia Street", "Death by a Thousand Cuts",
+      "London Boy", "Soon You'll Get Better", "False God", "You Need to Calm Down", "Afterglow", "ME!",
+      "It's Nice to Have a Friend", "Daylight", "the 1", "exile", "my tears ricochet", "mirrorball", "seven",
+      "august", "this is me trying", "illicit affairs", "invisible string", "mad woman", "epiphany", "betty",
+      "peace", "hoax", "the lakes", "willow", "champagne problems", "gold rush", "tolerate it", "no body, no crime",
+      "happiness", "dorothea", "coney island", "ivy", "cowboy like me", "long story short", "marjorie", "closure",
+      "evermore", "right where you left me", "it's time to go", "Lavender Haze", "Maroon", "Snow on the Beach",
+      "You're on Your Own, Kid", "Midnight Rain", "Question...?", "Bejeweled", "Labyrinth", "Karma",
+      "Sweet Nothing", "The Great War", "Bigger Than the Whole Sky", "Paris", "High Infidelity", "Glitch",
+      "Would've, Could've, Should've", "Dear Reader", "Hits Different", "The Tortured Poets Department",
+      "My Boy Only Breaks His Favorite Toys", "Down Bad", "So Long, London", "But Daddy I Love Him",
+      "Fresh Out the Slammer", "Florida!!!", "Guilty as Sin?", "Who's Afraid of Little Old Me?",
+      "I Can Fix Him (No Really I Can)", "loml", "I Can Do It With a Broken Heart", "The Smallest Man Who Ever Lived",
+      "The Alchemy", "Clara Bow", "The Black Dog", "imgonnagetyouback", "The Albatross", "How Did It End?",
+      "So High School", "I Hate It Here", "thanK you aIMee", "The Prophecy", "Cassandra", "Peter", "The Bolter",
+      "Robin", "The Manuscript", "Elizabeth Taylor", "Opalite", "Father Figure", "Eldest Daughter",
+      "Ruin the Friendship", "Actually Romantic", "Wi$h Li$t", "Wood", "CANCELLED!", "Honey",
+      "The Life of a Showgirl", "Safe & Sound", "Eyes Open", "Sweeter than Fiction", "Today Was a Fairytale",
+      "Christmas Tree Farm", "Only the Young", "I Don't Wanna Live Forever", "Beautiful Ghosts", "Crazier",
+      "Carolina",
+    ],
+  },
+  {
+    prompt: "Name a 12 year old",
+    // everyone here is 12 on Molly's birthday (born Dec 14, 2013 – Dec 13, 2014)
+    answers: [
+      { name: "Molly Hill", aliases: ["molly", "mol", "molls", "hill"], krillion: true,
+        note: "officially 12 as of december 13. happy birthday molly!" },
+      // PLANKTON (15%+)
+      { name: "Kids Diana Show", aliases: ["diana", "diana kidisyuk", "kids diana"], pct: 22.4 },       // Mar 31, 2014
+      { name: "Wyatt Kutcher", aliases: ["wyatt", "wyatt isabelle kutcher"], pct: 15.6 },                // Oct 1, 2014
+      // SCHOOLER (5–15%)
+      { name: "Prince Jacques of Monaco", aliases: ["prince jacques", "jacques"], pct: 9.1 },          // Dec 10, 2014
+      { name: "Zhuri James", aliases: ["zhuri"], pct: 7.2 },                                            // Oct 22, 2014
+      { name: "Princess Gabriella of Monaco", aliases: ["princess gabriella", "gabriella"], pct: 6.3 }, // Dec 10, 2014
+      { name: "Mia Tindall", aliases: ["mia", "mia grace tindall"], pct: 5.4 },                         // Jan 17, 2014
+      // RARE (1.5–5%)
+      { name: "Apollo Rossdale", aliases: ["apollo"], pct: 4.0 },                                       // Feb 28, 2014
+      { name: "Esmeralda Gosling", aliases: ["esmeralda"], pct: 3.1 },                                  // 2014
+      { name: "Future Zahir Wilburn", aliases: ["future zahir", "future jr", "baby future"], pct: 2.4 }, // May 19, 2014
+      { name: "Princess Leonore of Sweden", aliases: ["princess leonore", "leonore"], pct: 1.9 },       // Feb 20, 2014
+      // DEEP CUT (under 1.5%)
+      { name: "Frankie Barrymore Kopelman", aliases: ["frankie barrymore", "frankie"], pct: 1.1 },      // Apr 2014
+      { name: "Summer Rain Rutler", aliases: ["summer rain"], pct: 0.8 },                               // Aug 2014
+    ],
+  },
+  // { prompt: "Next question goes here", answers: [ ... ] },
+];
+const SECONDS = 25;
+
+// turn each question's deepCuts list into accepted answers with a tiny, made-up %
+for (const q of QUESTIONS) {
+  for (const name of q.deepCuts || []) {
+    let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 997;
+    if (!q.answers.some(a => a.name === name)) q.answers.push({ name, aliases: [], pct: +(0.1 + (h % 40) / 100).toFixed(2) });
+  }
+}
+
+/* ---------------- pixel sprites ---------------- */
+function sprite(rows, pal) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); } }));
+  return { url: c.toDataURL(), w, h };
+}
+function place(s, scale, x, y, extra = "") {
+  const el = new Image(); el.src = s.url;
+  el.width = s.w * scale; el.height = s.h * scale;
+  el.className = "px " + extra;
+  el.style.left = x; el.style.top = y + "px";
+  $("world").appendChild(el);
+  return el;
+}
+const KRILL_ROWS = [
+  "......y.....",
+  ".....yby....",
+  "....yyyyy...",
+  "...ppppp....",
+  "..pkppppp...",
+  ".pppppppdp..",
+  "..ppppdppdp.",
+  "...pdppdppp.",
+  "....d.d.ppd.",
+  ".........pp.",
+  "........pd..",
+];
+const KRILL = sprite(KRILL_ROWS, { p: "#ff5c8a", d: "#c22f5c", k: "#0c1a30", y: "#ffcf4a", b: "#7fe3ff" });
+// same krill, but solid gold — for one-in-a-krillion answers
+const GOLD_KRILL = sprite(KRILL_ROWS, { p: "#ffcf4a", d: "#d9941e", k: "#0c1a30", y: "#fff6c2", b: "#ff5c8a" });
+const BOAT = sprite([
+  "..........rr",
+  ".........rrrr",
+  ".........rrrr",
+  "..........rr",
+  "...........n",
+  "...........n",
+  "...........n",
+  "......nnnnnn",
+  "......nwnwnn",
+  "......nnnnnnnnnnnnn",
+  "nnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+  ".nnnnnnnnnnnnnnnnnnnnnnnnnn",
+  "..nnnnnnnnnnnnnnnnnnnnnnnn",
+  "...nnnnnnnnnnnnnnnnnnnnnn",
+], { n: "#0c1a30", w: "#7fe3ff", r: "#ff5c8a" });
+const FISH = sprite([
+  "...nn..n",
+  ".nnnnnnn",
+  "nnnnnnn.",
+  ".nnnnnnn",
+  "...nn..n",
+], { n: "#0b1a2e" });
+const CLOUD = sprite([
+  ".....wwww.......",
+  "...wwwwwwww.ww..",
+  "..wwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwww",
+  ".wwwwwwwwwwwwww.",
+], { w: "#ffffff" });
+const JELLY = sprite([
+  "..pppp..",
+  ".pppppp.",
+  "pppppppp",
+  "pwpppwpp",
+  "p.p.p.p.",
+  "p.p..p..",
+  ".p..p...",
+], { p: "#ff8fd0", w: "#ffffff" });
+const CAKE = sprite([
+  "...y...y...y...",
+  "...r...r...r...",
+  "...r...r...r...",
+  ".wwwwwwwwwwwww.",
+  ".ppwppwppwppwp.",
+  ".ppppppppppppp.",
+  ".ccccccccccccc.",
+  ".cycccyccyccyc.",
+  ".ccccccccccccc.",
+  "bbbbbbbbbbbbbbb",
+], { y: "#ffcf4a", r: "#ff5c8a", w: "#ffffff", p: "#ff9fc0", c: "#8a5a3c", b: "#7fe3ff" });
+
+/* ---------------- depth math ---------------- */
+// where the water starts (px in the world) — sized so the title screen fits the window
+const SURF = Math.round(Math.max(340, Math.min(560, innerHeight - 250)));
+// depth (meters) = total score × 10, so the very bottom is a perfect game
+const MAXD = QUESTIONS.length * 100 * 10;
+const PX_PER_M = 1.6;
+const yFor = d => d * PX_PER_M;
+const worldY = d => SURF + yFor(d);
+const WORLD_H = worldY(MAXD) + 420;
+// YouTube-view cutoffs for each tier (songs with fewer views than "rare" are deep cuts)
+const VIEW_TIERS = { plankton: 500e6, schooler: 100e6, rare: 10e6 };
+const fmtViews = v => v >= 1e9 ? (v / 1e9).toFixed(1) + "B" : v >= 1e6 ? Math.round(v / 1e6) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "K" : String(v);
+function tierFor(a) {
+  // [tier name, flavor text, points]
+  if (!a)          return ["STILL FLOATING", "time ran out. the krill is just vibing.", 0];
+  if (a.krillion)  return ["ONE IN A KRILLION", a.note || "only one person on earth said this. there is only one molly.", 100];
+  // answers with YouTube views are tiered by views; the rest by % of players
+  const lvl = a.views != null
+    ? (a.views >= VIEW_TIERS.plankton ? 0 : a.views >= VIEW_TIERS.schooler ? 1 : a.views >= VIEW_TIERS.rare ? 2 : 3)
+    : (a.pct >= 15 ? 0 : a.pct >= 5 ? 1 : a.pct >= 1.5 ? 2 : 3);
+  return [["PLANKTON", "the answer everyone yells first.", 10],
+          ["SCHOOLER", "you and a whole school of fish.", 30],
+          ["RARE", "ooh, now we're getting somewhere.", 60],
+          ["DEEP CUT", "hardly anybody went this deep.", 85]][lvl];
+}
+
+/* ---------------- matching ---------------- */
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+                   .replace(/[^a-z0-9 ]/g, "").replace(/\b(taylors version|from the vault)\b/g, "")
+                   .replace(/\s+/g, " ").trim();
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function findAnswer(q, typed) {
+  const t = norm(typed);
+  if (!t) return null;
+  let best = null, bestDist = Infinity;
+  for (const a of q.answers)
+    for (const key of [a.name, ...a.aliases].map(norm)) {
+      if (key === t) return a;
+      const dist = lev(key, t);
+      if (dist < bestDist) { bestDist = dist; best = a; }
+    }
+  return bestDist <= Math.max(1, Math.floor(t.length / 5)) ? best : null;
+}
+
+/* ---------------- build the world ---------------- */
+const $ = id => document.getElementById(id);
+function buildWorld() {
+  const W = $("world");
+  W.style.height = WORLD_H + "px";
+  const g = [
+    ["#bfe5f7", 0], ["#e6f5fc", SURF], ["#3b8cc4", SURF], ["#2a6fa8", worldY(MAXD * .1)],
+    ["#1b4f83", worldY(MAXD * .3)], ["#10335c", worldY(MAXD * .55)], ["#081c36", worldY(MAXD * .8)], ["#03070f", WORLD_H],
+  ].map(([c, y]) => `${c} ${y}px`).join(",");
+  $("sea").style.background = `linear-gradient(${g})`;
+
+  // sky
+  [[6, 60, 9], [58, 30, 7], [80, 150, 10], [30, 210, 6]].forEach(([x, y, s]) => place(CLOUD, s, x + "%", y));
+  $("title").style.top = Math.max(24, Math.min(90, (SURF - 330) / 2)) + "px";
+  $("start").style.top = SURF + 90 + "px";
+  $("diveNo").style.top = SURF + 196 + "px";
+  $("rules").textContent =
+    `${QUESTIONS.length} prompt${QUESTIONS.length > 1 ? "s" : ""} · ${SECONDS} seconds each · rarer answers sink deeper`;
+
+  // surface + boat
+  const s = document.createElement("div"); s.className = "surface"; s.style.top = SURF - 4 + "px"; W.appendChild(s);
+  place(BOAT, 7, "22%", SURF - BOAT.h * 7 + 22);
+
+  // ruler, ticks & zone labels
+  const r = document.createElement("div"); r.id = "ruler";
+  r.style.top = SURF + "px"; r.style.height = yFor(MAXD) + "px"; W.appendChild(r);
+  const step = 100 * Math.ceil(MAXD / 2000);
+  for (let d = step; d <= MAXD; d += step) {
+    const t = document.createElement("div"); t.className = "tick";
+    t.textContent = `-${d.toLocaleString()}m`; t.style.top = worldY(d) - 10 + "px"; W.appendChild(t);
+  }
+  [[.12, "—— the sunlight gets bored"], [.32, "—— the twilight zone"], [.55, "—— the midnight zone"],
+   [.78, "—— the abyss (nobody's home)"], [.94, "—— approaching the molly trench"]].forEach(([f, txt]) => {
+    const d = MAXD * f;
+    const z = document.createElement("div"); z.className = "zone"; z.textContent = txt;
+    z.style.top = worldY(d) - 14 + "px"; W.appendChild(z);
+  });
+
+  // plankton specks
+  for (let i = 0; i < 260; i++) {
+    const p = document.createElement("div"); p.className = "dot";
+    p.style.left = Math.random() * 100 + "%"; p.style.top = SURF + 30 + Math.random() * yFor(MAXD) + "px";
+    W.appendChild(p);
+  }
+  // fish schools in the upper water
+  for (let i = 0; i < 34; i++) {
+    const f = place(FISH, 3, "0", SURF + 60 + Math.random() * yFor(MAXD * .6), "fish");
+    f.style.animationDuration = 14 + Math.random() * 18 + "s";
+    f.style.animationDelay = -Math.random() * 30 + "s";
+    f.style.opacity = 0.55 + Math.random() * 0.4;
+  }
+  // glowy jellies in the abyss
+  for (let i = 0; i < 9; i++) {
+    const j = place(JELLY, 5, 8 + Math.random() * 80 + "%", worldY(MAXD * (.6 + Math.random() * .35)), "jelly");
+    j.style.animationDelay = -Math.random() * 4 + "s";
+  }
+  // the birthday cake at the very bottom
+  const floor = document.createElement("div");
+  Object.assign(floor.style, { position: "absolute", left: 0, width: "100%", top: worldY(MAXD) + 70 + "px",
+    height: "400px", background: "repeating-linear-gradient(90deg,#1a1430 0 16px,#221a3d 16px 32px)" });
+  W.appendChild(floor);
+  place(CAKE, 7, "calc(50% + min(34vw, 420px))", worldY(MAXD) + 70 - CAKE.h * 7);
+
+  // the krill + YOU marker
+  const k = place(KRILL, 6, "10%", SURF + 10); k.id = "krill"; k.classList.add("idle");
+  const you = document.createElement("div"); you.id = "you"; you.textContent = "YOU"; W.appendChild(you);
+  you.style.top = SURF + 76 + "px";
+}
+
+/* ---------------- camera & krill movement ---------------- */
+function goldKrill(on) {
+  const k = $("krill");
+  k.src = (on ? GOLD_KRILL : KRILL).url;
+  k.classList.toggle("gold", on);
+}
+function cam(y, ms) {
+  $("world").style.transition = `transform ${ms}ms cubic-bezier(.45,0,.2,1)`;
+  $("world").style.transform = `translateY(${-y}px)`;
+}
+function moveKrill(y, left, ms) {
+  const k = $("krill"), you = $("you");
+  k.style.transition = you.style.transition = `top ${ms}ms cubic-bezier(.45,0,.2,1), left ${ms}ms ease`;
+  k.style.top = y + "px"; k.style.left = left;
+  you.style.top = y + 26 + "px";
+}
+function countDepth(to, ms) {
+  const from = parseInt($("depth").textContent.replace(/\D/g, "")) || 0, t0 = performance.now();
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2*p*p : 1 - (-2*p + 2)**2 / 2;
+    $("depth").textContent = Math.round(from + (to - from) * e).toLocaleString() + "m";
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ---------------- game flow ---------------- */
+let qi = 0, total = 0, krillions = 0, timer = null, locked = false, results = [];
+
+// one emoji per answer for the share message
+const SHARE_EMOJI = { "PLANKTON": "🫧", "SCHOOLER": "🐟", "RARE": "🦑", "DEEP CUT": "🏮", "ONE IN A KRILLION": "🌟", "STILL FLOATING": "⬛" };
+const shareText = () => `Mollion #12 🦐\n${total}\n\n${results.map(t => SHARE_EMOJI[t]).join("")}`;
+
+function pips() {
+  $("pips").innerHTML = QUESTIONS.map((_, i) => `<i class="${i < qi ? "done" : i === qi ? "now" : ""}"></i>`).join("");
+  $("pcount").textContent = `PROMPT ${qi + 1} OF ${QUESTIONS.length}`;
+}
+
+$("start").onclick = () => {
+  $("start").style.visibility = $("diveNo").style.visibility = "hidden";
+  $("hud").classList.add("on");
+  cam(SURF - 200, 1400);
+  setTimeout(showQuestion, 1400);
+};
+
+function showQuestion() {
+  locked = false;
+  pips();
+  $("krill").classList.add("idle");
+  $("qn").textContent = `PROMPT ${qi + 1} OF ${QUESTIONS.length}`;
+  $("q").textContent = QUESTIONS[qi].prompt;
+  $("qcard").style.display = "block";
+  $("bar").style.display = "flex";
+  $("guess").value = ""; $("oops").textContent = "";
+  $("guess").focus();
+  let left = SECONDS;
+  const tick = () => {
+    $("secs").textContent = left;
+    $("ring").style.strokeDashoffset = 176 * (1 - left / SECONDS);
+    $("timer").classList.toggle("low", left <= 5);
+  };
+  tick();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    left--; tick();
+    if (left <= 0) { clearInterval(timer); dive(findAnswer(QUESTIONS[qi], $("guess").value), $("guess").value); }
+  }, 1000);
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (locked) return;
+  const typed = $("guess").value, ans = findAnswer(QUESTIONS[qi], typed);
+  if (!ans) {
+    $("form").classList.remove("shake"); void $("form").offsetWidth; $("form").classList.add("shake");
+    $("oops").textContent = typed.trim() ? "hmm, nobody's heard of that one — try again!" : "type something first!";
+    return;
+  }
+  dive(ans, typed);
+};
+
+function dive(ans, typed) {
+  locked = true;
+  clearInterval(timer);
+  $("qcard").style.display = "none"; $("bar").style.display = "none"; $("oops").textContent = "";
+  $("krill").classList.remove("idle");
+  if (ans && ans.krillion) goldKrill(true);   // turns gold the moment you submit
+  const pts = tierFor(ans)[2];
+  const d = (total + pts) * 10, y = worldY(d);   // keep sinking from wherever you are
+  const ms = !pts ? 900 : ans.krillion ? 4200 : 1400 + pts * 20;
+  moveKrill(y, "calc(50% - 36px)", ms);
+  cam(y - innerHeight * 0.24, ms);
+  countDepth(d, ms);
+  setTimeout(() => showResult(ans, typed), ms + 200);
+}
+
+function showResult(ans, typed) {
+  const [tier, note, pts] = tierFor(ans);
+  results.push(tier);
+  total += pts;
+  if (ans && ans.krillion) { krillions++; confetti(); }
+  $("score").textContent = total.toLocaleString();
+
+  const fixed = ans && norm(typed) !== norm(ans.name);
+  $("fix").innerHTML = fixed ? `you typed "<s></s>" → we got you` : "";
+  if (fixed) $("fix").querySelector("s").textContent = typed.trim();
+  $("tier").textContent = tier;
+  $("tier").className = "tier" + (ans && ans.krillion ? " legend" : "");
+  $("said").textContent = ans ? `“${ans.name}”` : "";
+  $("pts").innerHTML = `+${pts} PTS · sink <em>${(pts * 10).toLocaleString()}m</em>`;
+  $("note").textContent = !ans || ans.krillion ? note
+    : ans.views != null ? `${fmtViews(ans.views)} views on youtube. ${note}`
+    : `${ans.pct}% of divers said this. ${note}`;
+  $("next").textContent = qi < QUESTIONS.length - 1 ? "NEXT ▼" : "SURFACE ▲";
+  $("result").classList.add("show");
+}
+
+$("next").onclick = () => {
+  $("result").classList.remove("show");
+  qi++;
+  goldKrill(false);
+  if (qi < QUESTIONS.length) {
+    // stay down here — just settle the camera so the question card fits above the krill
+    cam(worldY(total * 10) - innerHeight * 0.58, 900);
+    setTimeout(showQuestion, 900);
+  } else {
+    moveKrill(SURF + 10, "10%", 2200);
+    $("depth").textContent = "0m";
+    cam(0, 2200);
+    $("hud").classList.remove("on");
+    setTimeout(() => {
+      $("ftotal").textContent = total.toLocaleString();
+      $("fdeep").textContent = `deepest dive: ${(total * 10).toLocaleString()}m`;
+      $("fnote").textContent = krillions
+        ? `you found ${krillions} one-in-a-krillion answer${krillions > 1 ? "s" : ""}. just like molly. ♥`
+        : "no krillions this time… the rarest answer is always molly. ♥";
+      $("femoji").textContent = results.map(t => SHARE_EMOJI[t]).join("");
+      $("final").classList.add("show");
+      confetti();
+    }, 2200);
+  }
+};
+
+$("share").onclick = async () => {
+  const text = shareText();
+  try { await navigator.clipboard.writeText(text); }
+  catch {   // older browsers / non-https pages
+    const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t);
+    t.select(); document.execCommand("copy"); t.remove();
+  }
+  $("share").textContent = "COPIED!";
+  setTimeout(() => $("share").textContent = "SHARE", 2000);
+};
+
+$("again").onclick = () => {
+  qi = 0; total = 0; krillions = 0; results = [];
+  $("share").textContent = "SHARE";
+  $("score").textContent = "0";
+  $("final").classList.remove("show");
+  $("start").click();
+};
+
+function confetti() {
+  const bits = ["🦐", "🎉", "🎂", "♥", "🎈", "✨"];
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement("span");
+    s.className = "confetti"; s.textContent = bits[i % bits.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.color = ["#ff5c8a", "#ffcf4a", "#7fe3ff"][i % 3];
+    s.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    s.style.animationDelay = Math.random() * 0.8 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 6500);
+  }
+}
+
+buildWorld();
+cam(0, 0);
+// if the window is resized before the game starts, re-lay out the title screen
+let resizeT;
+addEventListener("resize", () => {
+  if ($("start").style.visibility === "hidden") return;
+  clearTimeout(resizeT); resizeT = setTimeout(() => location.reload(), 300);
+});
+</script>
+</body>
+</html>
