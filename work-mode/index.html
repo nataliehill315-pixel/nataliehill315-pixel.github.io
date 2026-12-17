@@ -116,6 +116,123 @@
   .status .meter { width: 120px; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; }
   .status .meter i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
   .status .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  body.tx .nav, body.tx .list:not(.txlist), body.tx .read, body.tx .m { display: none !important; }
+  body:not(.tx) .txlist, body:not(.tx) .txread, body:not(.tx) .t { display: none !important; }
+
+  /* --- transcript view: three-column meeting-notes app --- */
+  body.tx { --tx: #1a66ff; background: #fff; font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+  body.tx .topbar, body.tx .ribbon, body.tx .main { display: none !important; }
+  body:not(.tx) .txapp { display: none !important; }
+  body.tx .status { border-top: 1px solid #eceef1; }
+  body.tx .status .meter i { background: var(--tx); }
+  .txapp { flex: 1; display: flex; min-height: 0; color: #1d1f23; }
+  .txside { width: 300px; flex: none; border-right: 1px solid #eceef1; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .txlogo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .txlogo b { color: var(--tx); font-size: 20px; letter-spacing: -.02em; display: flex; align-items: center; gap: 6px; }
+  .txlogo b i { display: inline-flex; gap: 2px; align-items: center; }
+  .txlogo b i u { width: 4px; border-radius: 2px; background: var(--tx); display: block; }
+  .txlogo span { color: #4b5563; font-size: 17px; margin-left: 14px; }
+  .ucard { border: 1px solid #e3e5e8; border-radius: 10px; margin-bottom: 16px; }
+  .ucard .u { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #e3e5e8; }
+  .ucard .u .dot { width: 30px; height: 30px; border-radius: 50%; background: #0f9d76; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+  .ucard .u b { display: block; font-size: 15px; }
+  .ucard .u small { color: #6b7280; font-size: 12px; }
+  .ucard .inv { padding: 10px 14px; font-size: 14px; font-weight: 500; }
+  .txnav div, .chan div { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 16px; color: #1d1f23; }
+  .txnav div:hover, .chan div:hover, #txitems .item:hover { background: #f3f5f8; }
+  .txnav div.on { background: #eef3ff; color: var(--tx); font-weight: 600; }
+  .txnav .ic { width: 22px; text-align: center; color: #4b5563; }
+  .txnav div.on .ic { color: var(--tx); }
+  .txsec { font-size: 13px; font-weight: 600; color: #1d1f23; letter-spacing: .04em; padding: 18px 12px 6px; }
+  .chan .h { color: #6b7280; font-size: 20px; width: 22px; text-align: center; }
+  #txitems .item { border: 0; border-radius: 10px; padding: 8px 12px; margin: 0; display: block; }
+  #txitems .item.on { background: #eef3ff; }
+  #txitems .item.unread .subj { color: #1d1f23; }
+  #txitems .from { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; display: block; }
+  #txitems .item.on .from { color: var(--tx); font-weight: 600; }
+  .item .dur { font-size: 12px; color: #6b7280; margin-top: 1px; }
+  .txcenter { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .txtop { height: 64px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #eceef1; }
+  .asks { width: min(440px, 45%); height: 42px; border: 1px solid #e3e5e8; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #6b7280; }
+  .asks input { border: 0; outline: 0; flex: 1; font-size: 16px; background: transparent; color: #1d1f23; }
+  .asks kbd { border: 0; background: none; color: #9ca3af; font-size: 13px; }
+  .txtop .sp { flex: 1; }
+  .txtop .btn { flex: none; white-space: nowrap; height: 42px; border: 0; border-radius: 10px; padding: 0 16px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; background: #f1f3f6; color: #1d1f23; }
+  .txtop .btn.blue { background: var(--tx); color: #fff; }
+  .txtop .ib { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: #374151; padding: 6px 8px; border-radius: 8px; }
+  .txtop .ib:hover { background: #f3f5f8; }
+  .txtop select { border: 1px solid #e3e5e8; border-radius: 8px; padding: 6px; background: #fff; font-size: 13px; }
+  .txread { position: relative; flex: 1; overflow: auto; outline: none; display: flex; flex-direction: column; align-items: center; }
+  .txhead { padding: 40px 40px 0; max-width: 1040px; width: 100%; }
+  .txhead .tt { display: flex; align-items: flex-start; }
+  .txhead h1 { font-size: 40px; font-weight: 400; margin: 0 0 22px; color: #1d1f23; letter-spacing: -.01em; flex: 1; line-height: 1.2; }
+  .txmeta { color: #1d1f23; font-size: 15px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; font-weight: 500; }
+  .txmeta .dot { width: 18px; height: 18px; border-radius: 50%; background: #0f9d76; color: #fff; display: inline-grid; place-items: center; font-size: 10px; margin-right: 6px; }
+  .txmeta .bar { width: 1px; height: 20px; background: #e3e5e8; margin: 0 -8px; }
+  .txtabs { display: flex; gap: 28px; border-bottom: 1px solid #e3e5e8; margin-top: 34px; align-items: center; }
+  .txtabs span { padding: 12px 0 14px; color: #6b7280; cursor: pointer; font-size: 20px; font-weight: 500; }
+  .txtabs span.on { color: #1d1f23; box-shadow: inset 0 -2px 0 var(--tx); }
+  .txtabs .edit { margin-left: auto; font-size: 16px; color: #1d1f23; }
+  .kw { margin-top: 26px; }
+  .kw h4 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .kw p { margin: 0 0 22px; color: #6b7280; font-size: 16px; line-height: 1.65; }
+  .tbody { padding: 0 34px 30px; max-width: 1040px; width: 100%; font-size: calc(var(--body-size) + 4px); line-height: 1.75; color: #1d1f23; flex: 1; }
+  .seg { padding: 12px 8px 10px; border-radius: 8px; }
+  .seg .who { font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .seg .av { width: 30px; height: 30px; font-size: 13px; }
+  .seg .ts { color: #6b7280; font-size: 17px; font-weight: 400; cursor: pointer; }
+  .seg .ts:hover { color: var(--tx); }
+  .seg .txt { padding-left: 42px; }
+  .seg.now .txt { color: #0b3fb3; }
+  .seg.now .who .av { box-shadow: 0 0 0 3px #cfe0ff; }
+  .player { position: sticky; bottom: 12px; z-index: 2; width: calc(100% - 48px); max-width: 1020px; background: #fff; border: 1px solid #e3e5e8; border-radius: 14px; padding: 14px 20px 10px; box-shadow: 0 4px 18px rgba(0,0,0,.08); margin: 0 24px 12px; }
+  .wave { height: 10px; position: relative; cursor: pointer; display: flex; align-items: center; }
+  .wave .trk { position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #e3e5e8 0 19%, #fff 19% 19.4%); }
+  .wave .fill { position: absolute; left: 0; height: 4px; border-radius: 2px; background: var(--tx); width: 0; }
+  .wave .knob { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--tx); margin-left: -6px; left: 0; opacity: 0; transition: opacity .15s; }
+  .wave:hover .knob { opacity: 1; }
+  .ptimes { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .pctl { display: flex; align-items: center; gap: 18px; }
+  .pctl button { border: 0; background: transparent; cursor: pointer; color: #1d1f23; font-size: 20px; padding: 2px 4px; border-radius: 6px; }
+  .pctl button:hover { background: #f3f5f8; }
+  .pctl .play { font-size: 22px; }
+  .pctl select { border: 0; background: transparent; font-size: 16px; font-weight: 500; cursor: pointer; }
+  .pctl .sp { flex: 1; }
+  .txright { width: 600px; max-width: 32vw; flex: none; border-left: 1px solid #eceef1; display: flex; flex-direction: column; }
+  .rtabs { height: 64px; display: flex; align-items: flex-end; gap: 26px; padding: 0 24px; border-bottom: 1px solid #eceef1; }
+  .rtabs span { padding-bottom: 18px; font-size: 18px; color: #4b5563; cursor: pointer; font-weight: 500; }
+  .rtabs span.on { color: #1d1f23; box-shadow: inset 0 -2px 0 var(--tx); }
+  .rtabs .x { margin-left: auto; color: #1d1f23; }
+  .rbody { flex: 1; overflow: auto; padding: 20px 24px; }
+  .empty2 { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #6b7280; }
+  .empty2 .art { width: 260px; height: 190px; border-radius: 50%; background: #f3f4f6; position: relative; margin-bottom: 30px; }
+  .empty2 .art i { position: absolute; left: 0; width: 260px; height: 54px; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .empty2 .art i:nth-child(1) { top: 40px; left: -20px; } .empty2 .art i:nth-child(2) { top: 108px; left: 10px; }
+  .empty2 .art i::before { content: ""; position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; background: #c7cbd1; }
+  .empty2 .art i::after { content: ""; position: absolute; left: 54px; top: 18px; width: 110px; height: 6px; border-radius: 3px; background: #c7cbd1; box-shadow: 0 12px 0 0 #e5e7eb; }
+  .empty2 b { color: #1d1f23; font-size: 20px; margin-bottom: 14px; }
+  .empty2 p { margin: 0; max-width: 400px; line-height: 1.55; font-size: 16px; }
+  .outl div { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; color: #1d1f23; }
+  .outl div:hover { background: #f3f5f8; }
+  .outl small { color: #6b7280; margin-right: 10px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1300px) { .txright { display: none; } }
+  @media (max-width: 900px) { .txside { display: none; } }
+  .seg.topic { display: block; color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 22px 8px 8px; border-bottom: 1px solid #eceef1; margin-bottom: 6px; border-radius: 0; }
+
+  /* --- match-your-Kindle box --- */
+  #stLeft { cursor: pointer; }
+  #stLeft:hover { color: var(--text); }
+  .kcal { position: fixed; left: 10px; bottom: 32px; z-index: 9; background: #fff; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 14px 16px; width: 350px; display: none; font-size: 13px; }
+  .kcal.show { display: block; }
+  .kcal h3 { margin: 0 0 4px; font-size: 14px; }
+  .kcal p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .kcal .r { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+  .kcal .r label { width: 96px; }
+  .kcal input { width: 70px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; }
+  .kcal .btns { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .kcal .btns .n { margin-right: auto; color: var(--muted); font-size: 12px; }
+  .kcal button { border: 1px solid #d1d1d1; background: #fff; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  .kcal button.pri { background: var(--blue); color: #fff; border-color: var(--blue); }
   @media (max-width: 1000px) { .nav { display: none; } .list { width: 300px; } }
 </style>
 </head>
@@ -123,24 +240,29 @@
 
 <div class="topbar">
   <div class="waffle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="appname">Mail</div>
+  <div class="appname" id="appname">Mail</div>
   <div class="search"><span>&#9906;</span><input id="search" placeholder="Search" title="Go to: a page (120), a location (loc 2400) or a percent (45%), then Enter"></div>
   <div class="topicons"><span>&#128197;</span><span>&#128276;</span><span>&#9881;</span></div>
   <div class="me">ME</div>
 </div>
 
 <div class="ribbon">
-  <button class="new"><span class="ico">&#9993;</span>New mail</button>
+  <button class="new m"><span class="ico">&#9993;</span>New mail</button>
+  <button class="new t"><span class="ico">&#9679;</span>Record</button>
   <span class="sep"></span>
-  <button><span class="ico">&#128465;</span>Delete</button>
-  <button><span class="ico">&#128452;</span>Archive</button>
-  <button><span class="ico">&#9873;</span>Report</button>
+  <button class="m"><span class="ico">&#128465;</span>Delete</button>
+  <button class="m"><span class="ico">&#128452;</span>Archive</button>
+  <button class="m"><span class="ico">&#9873;</span>Report</button>
+  <button class="t"><span class="ico">&#128101;</span>Speakers</button>
+  <button class="t"><span class="ico">&#11088;</span>Highlights</button>
   <span class="sep"></span>
-  <button><span class="ico">&#8617;</span>Reply</button>
-  <button><span class="ico">&#8617;</span>Reply all</button>
-  <button><span class="ico">&#8618;</span>Forward</button>
+  <button class="m"><span class="ico">&#8617;</span>Reply</button>
+  <button class="m"><span class="ico">&#8617;</span>Reply all</button>
+  <button class="m"><span class="ico">&#8618;</span>Forward</button>
+  <button class="t"><span class="ico">&#128279;</span>Share</button>
+  <button class="t"><span class="ico">&#8681;</span>Export</button>
   <span class="sep"></span>
-  <button id="markBtn"><span class="ico">&#9993;</span>Read / Unread</button>
+  <button id="markBtn" class="m"><span class="ico">&#9993;</span>Read / Unread</button>
   <select id="zoom" title="Text size">
     <option value="13">Text: Small</option><option value="15" selected>Text: Medium</option><option value="17">Text: Large</option><option value="20">Text: Extra large</option>
   </select>
@@ -152,17 +274,19 @@
   <nav class="nav">
     <h4>&#9662; Favorites</h4>
     <div class="f on">&#128229; Inbox <span class="n" id="navCount"></span></div>
-    <div class="f">&#10148; Sent Items</div>
-    <div class="f">&#128221; Drafts <span class="n">2</span></div>
+    <div class="f">&#128100; Sources <span class="n">4</span></div>
+    <div class="f">&#128240; Press releases <span class="n">17</span></div>
     <h4>&#9662; Folders</h4>
     <div class="f">&#128229; Inbox</div>
-    <div class="f">&#128221; Drafts</div>
+    <div class="f">&#128221; Drafts <span class="n">3</span></div>
     <div class="f">&#10148; Sent Items</div>
+    <div class="f">&#128203; Story budget</div>
+    <div class="f">&#128161; Tips</div>
+    <div class="f">&#128194; Records requests</div>
+    <div class="f">&#128100; Sources</div>
+    <div class="f">&#128240; Press releases</div>
     <div class="f">&#128465; Deleted Items</div>
     <div class="f">&#128452; Archive</div>
-    <div class="f">&#128193; Projects</div>
-    <div class="f">&#128193; Vendors</div>
-    <div class="f">&#128193; Q4 Close</div>
   </nav>
 
   <section class="list">
@@ -173,15 +297,56 @@
   <article class="read" id="read" tabindex="0"></article>
 </div>
 
+<div class="txapp">
+  <aside class="txside">
+    <div class="txlogo"><b><i><u style="height:16px"></u><u style="height:10px"></u><u style="height:20px"></u><u style="height:8px"></u></i>notes</b><span>&#9789;&nbsp;&nbsp;&nbsp;&#128276;</span></div>
+    <div class="ucard"><div class="u"><span class="dot">M</span><div><b>My Workspace</b><small>Team plan</small></div><span style="margin-left:auto">&#9662;</span></div><div class="inv">&#128100;&#65291; Invite Teammates</div></div>
+    <div class="txnav">
+      <div><span class="ic">&#8962;</span>Home</div>
+      <div class="on"><span class="ic">&#128172;</span>My Conversations</div>
+      <div><span class="ic">&#9889;</span>Automations</div>
+      <div><span class="ic">&#9678;</span>Explore</div>
+      <div><span class="ic">&#9783;</span>Integrations</div>
+    </div>
+    <div class="txsec">&#8964;&nbsp; CONVERSATIONS</div>
+    <div id="txitems"></div>
+    <div class="txsec">&#8964;&nbsp; CHANNELS</div>
+    <div class="chan"><div><span class="h">#</span>General</div><div><span class="h">#</span>Team updates</div></div>
+  </aside>
+  <section class="txcenter">
+    <div class="txtop">
+      <label class="asks"><span>&#9906;</span><input id="search2" placeholder="Ask or search" title="Go to: a page (120), a location (loc 2400) or a percent (45%), then Enter"><kbd>&#8984;K</kbd></label>
+      <span class="sp"></span>
+      <select id="zoom2" title="Text size"><option value="13">Aa Small</option><option value="15">Aa Medium</option><option value="17">Aa Large</option><option value="20">Aa Extra large</option></select>
+      <button class="btn" id="importBtn2">&#8679; Import</button>
+      <button class="btn blue">Share</button>
+      <button class="ib" title="Download">&#8615;</button><button class="ib" title="More">&middot;&middot;&middot;</button>
+    </div>
+    <article class="txread" id="txread" tabindex="0"></article>
+  </section>
+  <aside class="txright">
+    <div class="rtabs" id="rtabs"><span data-r="outline">Outline</span><span data-r="comments" class="on">Comments</span><span class="x">&raquo;</span></div>
+    <div class="rbody" id="rbody"></div>
+  </aside>
+</div>
+
 <div class="status" id="status">
   <span id="stLeft">All folders are up to date.</span>
   <span class="right"><span id="stRight">Connected</span><span class="meter"><i id="stBar"></i></span></span>
 </div>
 
+<div class="kcal" id="kcal">
+  <h3>Match your Kindle</h3>
+  <p>Open your Kindle to this same spot and copy what it shows. Leave a box empty to skip it. Every spot you match makes the pages in between line up more closely.</p>
+  <div class="r"><label>Page here</label><input id="kPage" inputmode="numeric"> of <input id="kPages" inputmode="numeric"></div>
+  <div class="r"><label>Location here</label><input id="kLoc" inputmode="numeric"> of <input id="kLocs" inputmode="numeric"></div>
+  <div class="btns"><span class="n" id="kInfo"></span><button id="kClear">Reset</button><button id="kCancel">Cancel</button><button class="pri" id="kSave">Save</button></div>
+</div>
+
 <div class="scrim" id="scrim">
   <div class="dlg">
     <h2>Import</h2>
-    <p>Upload an .epub or .pdf. Each chapter arrives in your inbox as its own email.</p>
+    <p>Upload an .epub or .pdf. Each chapter arrives as its own email (or recording, in Transcripts).</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".epub,.pdf,application/epub+zip,application/pdf" hidden>
       Drag a file here or <strong>browse</strong>
@@ -191,7 +356,9 @@
     <div class="keys">
       <kbd>&darr;</kbd> <kbd>&uarr;</kbd> <kbd>Space</kbd> scroll the email &nbsp; <kbd>&rarr;</kbd> / <kbd>&larr;</kbd> next / previous email (chapter)<br>
       <kbd>Esc</kbd> hide the text instantly (press again to bring it back) &nbsp; hover an email for the chapter name<br>
-      Jump: type a page, location or percent in <b>Search</b> (e.g. <kbd>120</kbd>, <kbd>loc 2400</kbd> or <kbd>45%</kbd>) and press <kbd>Enter</kbd> &nbsp; <kbd>/</kbd> goes to Search
+      Jump: type a page, location or percent in <b>Search</b> (e.g. <kbd>120</kbd>, <kbd>loc 2400</kbd> or <kbd>45%</kbd>) and press <kbd>Enter</kbd> &nbsp; <kbd>/</kbd> goes to Search<br>
+      <kbd>V</kbd> switches between Mail and Transcripts &nbsp; In Transcripts, <kbd>P</kbd> or &#9654; plays (auto-scrolls)<br>
+      Click the page number at the bottom to match it to your Kindle
     </div>
     <div class="row"><button id="closeDlg">Close</button></div>
   </div>
@@ -401,53 +568,144 @@ async function readPdf(file) {
 /* ---------------- fake mail dressing ---------------- */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
-const DOMAIN = 'meridian-group.co';
 const PEOPLE = [['Dana Whitfield', '#8764b8'], ['Marcus Oyelaran', '#038387'], ['Priya Raman', '#ca5010'], ['Tom Becker', '#4f6bed'],
   ['Elena Sorokina', '#c239b3'], ['James Liu', '#498205'], ['Rachel Moreno', '#986f0b'], ['Kwame Asante', '#0078a8'], ['Sofia Lindqvist', '#d13438']];
-const DOCS = ['Vendor policy draft', 'Q4 operating review', 'Process improvement proposal', 'Compliance handbook update',
-  'Board pre-read', 'Client onboarding guide', 'Annual planning memo', 'Procurement standards doc'];
-const ASKS = ['Can you review the section below and send comments by EOD Friday?', 'Forwarding the next section for your review — tracked comments welcome.',
-  'Here is the latest section. Please flag anything that needs legal review.', 'Pasting this section inline so it is easier to read on mobile. Thoughts?',
-  'Next chunk of the draft below. Want to lock this before the steering meeting.', 'Sharing for visibility. No action needed unless something jumps out.'];
-const PREVIEWS = ['Hi, please see the section below and send any comments by EOD Friday. Thanks', 'Forwarding for your review. Let me know if anything needs to change before',
-  'Quick one — can you take a look at this before the steering meeting? Main', 'Following up on yesterday. Pasting the updated section inline so it is easier',
-  'Sharing for visibility, no action needed. Highlights below, full detail in the', 'Flagging a couple of open items from the review. See the draft below and'];
+// All organizations, people and phone numbers below are made up (555-01xx numbers are reserved for fiction).
+const ORGS = [['Northgate Institute for Rural Policy', 'northgate-institute.org', 'NORTHGATE'], ['Prairie Hollow Water Authority', 'prairiehollowwater.org', 'PRAIRIE HOLLOW'],
+  ['Calloway Regional Medical Center', 'callowayregional.org', 'CALLOWAY'], ['City of Ashmore', 'cityofashmore.org', 'ASHMORE'],
+  ['Midplains Transit Alliance', 'midplainstransit.org', 'ASHMORE'], ['Harrow Valley School District', 'harrowvalleyschools.org', 'HARROW VALLEY'],
+  ['Kestrel Energy Partners', 'kestrelenergypartners.com', 'KESTREL CITY']];
+const PR_TITLES = ['Communications Director', 'Media Relations Manager', 'Public Information Officer', 'Director of Public Affairs'];
+const HEADLINES = ['announces new community grant program', 'releases annual report on regional services', 'names new executive director',
+  'issues statement on proposed budget changes', 'to host public forum on infrastructure plan', 'expands rural outreach program',
+  'reports first-quarter results', 'launches review of safety procedures'];
+const TOPICS = ['the water rate increase', 'the school board vote', 'the hospital expansion', 'the transit route changes',
+  'the county budget', 'the housing study', 'the contract audit', 'the levee repairs'];
+const NEWSROOM = 'plainsledger-news.com';
 const DECOY = [
-  'Thanks for pulling this together. I went through the numbers and overall it looks good. A few small things:',
-  'The variance on the facilities line is mostly timing — the October invoice was booked in November, so we should see it net out next period. Can you add a note so it does not get flagged again in the review?',
-  'For the vendor consolidation piece, I would like to see the before/after headcount impact broken out by region. Finance asked about this in the last steering meeting and we did not have a clean answer.',
-  'On the timeline, I think we can hold the original dates as long as procurement signs off by the 15th. If that slips, let us push the rollout by one sprint rather than compressing testing.',
-  'I also added two comments in the shared draft around the approval workflow. Nothing blocking — mostly wording so it lines up with the policy language.',
-  'Can we find 30 minutes Thursday to walk through the open items before this goes to leadership? I will send a hold.'];
+  'Thanks for reaching out, and sorry for the slow reply — it has been a week.',
+  'I can do a phone interview Thursday anytime between 2 and 4 p.m., or Friday morning before 11. Whatever works best for your deadline.',
+  'Before we talk, a couple of things for background: the board has not voted on the proposal yet, so anything about the final numbers would be premature. I can walk you through how the estimate was put together, though.',
+  'If it helps, I can also connect you with our finance director, who worked on the projections directly. She is out until Wednesday but generally responsive to reporters.',
+  'On the records you asked about — those go through the clerk, and I believe the turnaround is about ten business days. I will check on the status of your request.',
+  'Best number to reach me is the cell below. Talk soon.'];
 
+const MEETINGS = ['Weekly ops sync', 'Vendor review call', 'Customer research interview', 'Q4 planning session',
+  'Leadership offsite', 'Process walkthrough', 'Project kickoff', 'Budget review'];
+const TX_DECOY = [
+  'Okay, I think everyone is here. Let us get started — we have a lot to get through today.',
+  'Sure. So the first thing is the vendor consolidation. We are down to three finalists and procurement wants a decision by the fifteenth.',
+  'Do we have the cost comparison? Last time the numbers did not include implementation.',
+  'Yes, I updated the sheet this morning. Implementation is broken out by region now, it is on the second tab.',
+  'Great. And the timeline still assumes we start onboarding in January?',
+  'That is the plan, as long as legal signs off on the contract language. If that slips we push one sprint rather than compress testing.',
+  'Makes sense. Can someone own the follow-up with legal?',
+  'I can take that. I will send a summary after this call with the open items.',
+  'Perfect. Next item is the reporting dashboard — Rachel, do you want to walk us through it?'];
+const CPS = 15;                                  // "speaking" speed for transcript timestamps, ~180 words/min
+let mode = localStorage.getItem('work-mode-view') === 'tx' ? 'tx' : 'mail';
+let playing = false, playOff = 0, lastT = 0, speed = +(localStorage.getItem('work-mode-speed') || 1);
 let book = null, cur = 0, hidden = false, saveTimer;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function mailFor(i) {                // stable fake sender, time, subject for chapter i
+function mailFor(i) {                // stable fake sender, subject and framing for chapter i
   const r = rng(i * 7919 + 101);
-  const [name, color] = pick(r, PEOPLE);
-  const docName = pick(rng(book.title.length * 31 + 7), DOCS);
-  const total = book.sheets.length;
+  const [name, color] = pick(r, PEOPLE), first = name.split(' ')[0], last = name.split(' ')[1];
+  const [org, domain, city] = pick(r, ORGS), topic = pick(r, TOPICS);
   const age = Math.floor(i / 2);     // newer chapters near the top, two a "day"
   const h = 8 + Math.floor(r() * 9), m = Math.floor(r() * 60);
   const t = `${(h - 1) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   const day = new Date(Date.now() - age * 86400000);
   const time = age === 0 ? t : age < 6 ? day.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + t : day.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
   const group = age === 0 ? 'Today' : age === 1 ? 'Yesterday' : age < 7 ? 'This week' : 'Older';
-  const prefix = r() < 0.5 ? 'FW: ' : 'RE: ';
+  const full = day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + t;
+  const dateline = day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(/^(\w{3}) /, '$1. ');
+  const phone = `(402) 555-01${String(10 + Math.floor(r() * 89))}`;
+  const KINDS = ['release', 'interview', 'statement', 'release', 'editor', 'records'];   // rotate so the inbox stays varied
+  const kind = KINDS[(i + book.title.length) % KINDS.length];
+  let title = pick(r, PR_TITLES), email = `${first[0]}${last}@${domain}`.toLowerCase(), subject, preview, intro, before, after, file;
+  if (kind === 'release') {
+    const hl = `${org} ${pick(r, HEADLINES)}`, tag = pick(r, ['FOR IMMEDIATE RELEASE', 'FOR IMMEDIATE RELEASE', 'EMBARGOED until 10 a.m. Thursday', 'MEDIA ADVISORY']);
+    subject = `${tag}: ${hl}`; preview = `${tag} — Media contact: ${name}, ${title}, ${phone}. ${city} — ${org}`;
+    intro = `<p><b>${tag.toUpperCase()}</b><br>Media contact: ${name}, ${title}<br>${phone} &middot; ${email}</p>
+      <p style="font-size:1.25em;font-weight:600;line-height:1.3;margin-top:1.2em">${esc(hl[0].toUpperCase() + hl.slice(1))}</p>`;
+    before = `<p><b>${city}, Neb. (${dateline})</b> —</p>`;
+    after = `<p style="text-align:center">###</p><p style="font-size:.85em;color:#616161"><b>About ${org}:</b> ${org} serves communities across the region. For more information, visit ${domain}.</p>`;
+    file = `Press_Release_${dateline.replace(/[ .,]+/g, '_')}.pdf`;
+  } else if (kind === 'statement') {
+    subject = `RE: Request for comment — ${topic}`; preview = `Hi, thanks for your patience. Below is our full statement on ${topic}. You're welcome to quote`;
+    intro = `<p>Hi,</p><p>Thanks for your patience. Below is our full statement on ${topic}. You're welcome to use it in full or quote from it — please attribute to ${name}, ${title}, ${org}.</p>`;
+    before = `<p class="h">STATEMENT FROM ${org.toUpperCase()}</p>`; after = '';
+    file = 'Statement_final.pdf';
+  } else if (kind === 'interview') {
+    title = pick(r, ['Board member', 'Program director', 'Former employee', 'Community organizer', 'Volunteer coordinator']);
+    email = `${first}.${last}.${Math.floor(r() * 90 + 10)}@postbox-mail.com`.toLowerCase();
+    subject = `RE: Follow-up from our interview`; preview = `As promised, here are my notes from Tuesday, cleaned up a bit. Happy to clarify anything before`;
+    intro = `<p>Hi,</p><p>As promised, here are my notes from Tuesday, cleaned up a bit. Happy to clarify anything before it runs — and please check with me before using the part about ${topic}.</p>`;
+    before = `<p class="h">My notes</p>`; after = `<div class="fwd"><b>On ${full}, you wrote:</b><br>&gt; Thanks again for taking the time today. If you could send over the notes you mentioned, that would be a big help.</div>`;
+    file = 'notes.docx';
+  } else if (kind === 'records') {
+    title = 'Records Custodian'; subject = `Records request #2026-${String(Math.floor(r() * 900 + 100))} — responsive documents`;
+    preview = `Attached and pasted below are the documents responsive to your request. Some material has been redacted`;
+    intro = `<p>Good afternoon,</p><p>Attached and pasted below are the documents responsive to your request regarding ${topic}. Some material has been redacted under state statute. This completes our response.</p>`;
+    before = `<p class="h">RESPONSIVE RECORDS</p>`; after = '';
+    file = `Responsive_Records_${i + 1}.pdf`;
+  } else {
+    title = pick(r, ['Metro Editor', 'Assistant Managing Editor', 'Night Editor']); email = `${first[0]}${last}@${NEWSROOM}`.toLowerCase();
+    subject = `FW: Worth a follow for tomorrow?`; preview = `Can you take a look at this before the 3 p.m. budget meeting? Might be worth a follow on ${topic}`;
+    intro = `<p>Can you take a look at this before the 3 p.m. budget meeting? Might be worth a follow on ${topic}. Let me know what you think.</p><p>— ${first}</p>`;
+    before = `<div class="fwd"><b>From:</b> ${pick(r, PEOPLE)[0]} &lt;tips@${NEWSROOM}&gt;<br><b>Sent:</b> ${full}<br><b>Subject:</b> Tip line submission</div>`; after = '';
+    file = 'Tip_submission.pdf';
+  }
+  const signOrg = kind === 'interview' ? '' : kind === 'editor' ? 'The Plains Ledger' : org;
+  return { kind, name, color, email, initials: first[0] + last[0], subject, preview, intro, before, after, file, time, full, group,
+    sig: `${name}<br>${title}${signOrg ? '<br>' + signOrg : ''}<br>${phone}`, first };
+}
+
+function fmtT(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s2}` : `${m}:${s2}`;
+}
+function txFor(i) {                  // stable fake recording details for chapter i
+  const r = rng(i * 104729 + 7), rb = rng(book.title.length * 13 + 5);
+  const pool = PEOPLE.slice(); const people = [];
+  while (people.length < 3) people.push(pool.splice(Math.floor(rb() * pool.length), 1)[0]);
+  const ch = book._ch[i], age = Math.floor(i / 2), day = new Date(Date.now() - age * 86400000);
+  const h = 9 + Math.floor(r() * 8), m = [0, 0, 15, 30, 30, 45][Math.floor(r() * 6)];
   return {
-    name, color, email: name.toLowerCase().replace(/ /g, '.') + '@' + DOMAIN,
-    initials: name.split(' ').map(w => w[0]).join(''),
-    subject: `${prefix}${docName} — section ${i + 1} of ${total}`, docName,
-    time, full: day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + t,
-    group, ask: pick(r, ASKS), preview: pick(r, PREVIEWS), cc: pick(r, PEOPLE.filter(p => p[0] !== name))[0],
+    title: `${pick(rng(book.title.length * 17 + 3), MEETINGS)} — Part ${i + 1}`, people,
+    when: (age === 0 ? 'Today' : age === 1 ? 'Yesterday' : day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + ` at ${(h - 1) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`,
+    date: day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + `, ${(h - 1) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`,
+    short: age === 0 ? 'Today' : age === 1 ? 'Yesterday' : day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    dur: (ch.end - ch.start) / CPS,
   };
 }
 
 /* ---------------- Kindle-style positions ----------------
    Location: one every 150 characters of text, counted from the start of the book (how Kindle numbers books).
-   Page: the print edition's page, when the file says where printed pages begin. */
+   Page: the print edition's page, when the file says where printed pages begin.
+   Match your Kindle: Kindle takes page numbers from Amazon's own copy, mapped to one print edition, so they can
+   differ from any page markers inside an EPUB. Spots the reader copies from their Kindle (page / location here,
+   and "of" totals) override everything, with pages in between spread evenly between matched spots. */
+function curve(anchors = [], total, step) {      // matched spots -> piecewise-linear [offset, number] points
+  let pts = anchors.map(a => [a.off, a.n]).sort((a, b) => a[0] - b[0]);
+  if (total) pts.push([book._chars, total + 1]);
+  if (!pts.length) return null;
+  if (!anchors.length) pts.unshift([0, 1]);
+  const ok = [];
+  for (const q of pts) { const l = ok[ok.length - 1]; if (!l || (q[0] > l[0] && q[1] > l[1])) ok.push(q); }
+  if (ok.length === 1) ok.push([ok[0][0] + step * 100, ok[0][1] + 100]);
+  return ok;
+}
+function lerp(pts, x, xi, yi) {                 // xi/yi: 0 = offset, 1 = number; extends past the ends
+  let a = pts[0], b = pts[1];
+  for (let i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; if (x <= b[xi]) break; }
+  return a[yi] + (x - a[xi]) * (b[yi] - a[yi]) / (b[xi] - a[xi]);
+}
+const locAt = off => Math.max(1, Math.min(book._locs, Math.floor(book._lp ? lerp(book._lp, off, 0, 1) : off / LOC_CHARS + 1)));
+const offAtLoc = n => book._lp ? lerp(book._lp, n, 1, 0) : (n - 1) * LOC_CHARS;
 const LOC_CHARS = 150, READ_CPM = 1100;          // reading speed for "min left in section", ~220 words/min
 function buildIndex() {
   const pdf = /\.pdf$/i.test(book.file || book.id);
@@ -474,26 +732,42 @@ function buildIndex() {
   book._marks = marks; book._pdf = pdf;
   const nums = marks.filter(m => /^\d+$/.test(m.label));
   book._lastPage = nums.length ? nums[nums.length - 1].label : marks.length ? marks[marks.length - 1].label : null;
+  // the reader's own Kindle numbers win over everything above
+  const k = book.kindle || {};
+  const pp = curve(k.pageAnchors, k.pages, book._chars / Math.max(1, marks.length));
+  if (pp) {
+    const km = [], first = Math.max(1, Math.ceil(lerp(pp, 0, 0, 1) - 1e-6));
+    const last = k.pages || Math.max(first, Math.floor(lerp(pp, book._chars - 1, 0, 1)));
+    for (let n = first; n <= last && n - first < 20000; n++) {
+      const o = Math.round(lerp(pp, n, 1, 0));
+      if (o >= 0 && o < book._chars) km.push({ off: o, label: String(n) });
+    }
+    if (km.length) { book._marks = km; book._lastPage = String(last); }
+  }
+  book._lp = curve(k.locAnchors, k.locs, LOC_CHARS);
+  if (book._lp) book._locs = k.locs || Math.max(1, Math.floor(lerp(book._lp, book._chars - 1, 0, 1)));
 }
 
+const pane = () => mode === 'tx' ? $('txread') : $('read');
+const inset = () => 0;
 function curOffset() {                          // text position at the top of the reading pane
-  const ch = book._ch[cur], rd = $('read'), ps = rd.querySelectorAll('.body p[data-k]');
+  const ch = book._ch[cur], rd = pane(), ps = rd.querySelectorAll('[data-k]');
   if (!ps.length) return ch.start;
   if (rd.scrollHeight - rd.clientHeight - rd.scrollTop < 4 && rd.scrollTop > 0) return ch.end - 1;   // scrolled to the end
-  const y = rd.scrollTop + 8;
+  const y = rd.scrollTop + inset() + 8;
   let lo = 0, hi = ps.length - 1, k = -1;
   while (lo <= hi) { const mid = (lo + hi) >> 1; if (ps[mid].offsetTop <= y) { k = mid; lo = mid + 1; } else hi = mid - 1; }
   if (k < 0) return ch.start;
   const p = ch.paras[k], el = ps[k], f = Math.min(1, (y - el.offsetTop) / Math.max(1, el.offsetHeight));
   return p.off + Math.floor(f * p.t.length);
 }
-function scrollToOffset(off) {
-  const ch = book._ch[cur], rd = $('read'), ps = rd.querySelectorAll('.body p[data-k]');
+function scrollToOffset(off, lead = 0) {        // lead: keep this many px of earlier text above the spot
+  const ch = book._ch[cur], rd = pane(), ps = rd.querySelectorAll('[data-k]');
   if (off <= ch.start || !ps.length) { rd.scrollTop = 0; return; }
   let k = 0; while (k + 1 < ch.paras.length && ch.paras[k + 1].off <= off) k++;
   const p = ch.paras[k], el = ps[k];
   // round down-page by a pixel so the line we jumped to counts as on screen
-  rd.scrollTop = Math.ceil(el.offsetTop - 8 + ((off - p.off) / Math.max(1, p.t.length)) * el.offsetHeight) + 1;
+  rd.scrollTop = Math.ceil(el.offsetTop - inset() - 8 - lead + ((off - p.off) / Math.max(1, p.t.length)) * el.offsetHeight) + 1;
 }
 function pageAt(off) {
   let label = null;
@@ -505,14 +779,15 @@ const fmt = n => n.toLocaleString('en-US');
 function updateStatus() {
   if (!book) return;
   if (hidden) {
-    $('stLeft').textContent = 'All folders are up to date.';
+    $('stLeft').textContent = mode === 'tx' ? 'All recordings synced.' : 'All folders are up to date.';
     $('stRight').textContent = 'Connected'; $('stBar').style.width = '0';
     return;
   }
-  const off = curOffset(), ch = book._ch[cur];
+  const off = playing ? playOff : curOffset(), ch = book._ch[cur];
+  if (mode === 'tx') updatePlayer(off);
   const atEnd = cur === book._ch.length - 1 && off >= ch.end - 1;
   const pct = atEnd ? 100 : Math.min(99, Math.round(off / book._chars * 100));
-  const loc = Math.min(book._locs, Math.floor(off / LOC_CHARS) + 1);
+  const loc = locAt(off);
   const mins = Math.round((ch.end - off) / READ_CPM);
   const page = pageAt(off), parts = [];
   if (page !== null) parts.push(`Page ${page} of ${book._lastPage}`);
@@ -527,7 +802,8 @@ function goToOffset(off) {
   off = Math.max(0, Math.min(book._chars - 1, Math.round(off)));
   let i = 0; while (i + 1 < book._ch.length && book._ch[i + 1].start <= off) i++;
   hidden = false;
-  openMail(i, { off });
+  openMail(i, { off, lead: playing ? pane().clientHeight * 0.3 : 0 });
+  if (playing) playOff = off;
 }
 function goToPage(label) {
   const want = String(label).toLowerCase();
@@ -557,35 +833,143 @@ function renderMail(pos = {}) {
   const m = mailFor(cur);
   let body;
   if (hidden) {
-    body = `<p>Hi,</p>` + DECOY.map(p => `<p>${p}</p>`).join('') + `<p>Thanks,<br>${m.name.split(' ')[0]}</p>`;
+    body = `<p>Hi,</p>` + DECOY.map(p => `<p>${p}</p>`).join('') + `<p>Thanks,<br>${m.first}</p>`;
   } else {
-    body = `<p>Hi,</p><p>${esc(m.ask)}</p><p>Thanks,<br>${m.name.split(' ')[0]}</p>
-      <div class="fwd"><b>From:</b> ${m.cc} &lt;${m.cc.toLowerCase().replace(/ /g, '.')}@${DOMAIN}&gt;<br><b>Sent:</b> ${m.full}<br><b>Subject:</b> ${esc(m.docName)} — section ${cur + 1}</div>` +
-      book._ch[cur].paras.map((p, k) => `<p data-k="${k}"${p.h ? ' class="h"' : ''}>${esc(p.t)}</p>`).join('');
+    body = m.intro + m.before +
+      book._ch[cur].paras.map((p, k) => `<p data-k="${k}"${p.h ? ' class="h"' : ''}>${esc(p.t)}</p>`).join('') + m.after;
   }
   $('read').innerHTML = `<div class="inner">
-    <h1>${esc(m.subject)}</h1>
+    <h1>${esc(hidden ? 'RE: Interview request' : m.subject)}</h1>
     <div class="hdr"><div class="av" style="background:${m.color}">${m.initials}</div>
-      <div class="who"><b>${m.name}</b> &lt;${m.email}&gt;<br>To: You; Cc: ${m.cc}<br>${m.full}</div>
+      <div class="who"><b>${m.name}</b> &lt;${m.email}&gt;<br>To: You<br>${m.full}</div>
       <div class="acts"><button title="Reply">&#8617;</button><button title="Reply all">&#8630;</button><button title="Forward">&#8618;</button><button title="More">&middot;&middot;&middot;</button></div>
     </div>
-    ${hidden ? '' : `<div class="attach"><span class="doc"></span>${esc(m.docName.replace(/ /g, '_'))}_v${cur + 3}.docx <span class="clip">&nbsp;48 KB</span></div>`}
-    <div class="body">${body}<div class="sig">${m.name}<br>Senior Manager, Operations<br>Meridian Group</div></div>
+    ${hidden ? '' : `<div class="attach"><span class="doc"></span>${esc(m.file)} <span class="clip">&nbsp;${120 + cur * 7 % 300} KB</span></div>`}
+    <div class="body">${body}<div class="sig">${m.sig}</div></div>
     <div class="replybar"><button>&#8617; Reply</button><button>&#8630; Reply all</button><button>&#8618; Forward</button></div>
   </div>`;
-  const rd = $('read');
-  if (pos.off != null) scrollToOffset(pos.off);
+  placeScroll(pos);
+}
+function placeScroll(pos) {
+  const rd = pane();
+  if (pos.off != null) scrollToOffset(pos.off, pos.lead || 0);
   else rd.scrollTop = pos.frac ? pos.frac * (rd.scrollHeight - rd.clientHeight) : 0;
   updateStatus();
+}
+
+/* ---------------- transcript view ---------------- */
+function renderTxList() {
+  $('txitems').innerHTML = book.sheets.map((s, i) => {
+    const t = txFor(i), unread = !(book.read || []).includes(i);
+    return `<div class="item${unread ? ' unread' : ''}${i === cur ? ' on' : ''}" data-i="${i}" title="${esc(s.title)}">
+      <div class="from subj">${esc(t.title)}</div>
+      <div class="dur">${t.short} &middot; ${Math.max(1, Math.round(t.dur / 60))} min</div></div>`;
+  }).join('');
+  document.title = 'My Conversations';
+}
+const STOP = new Set('about above after again against their there these those which while would could should other where being every never under until into from have this that with your what when will them then than were been they said just also only over very some more most much such like make made upon here does done well back down through before because little great still even between another thing things himself herself itself something nothing anything going come came know knew think thought looked asked told away again long last first time once whom whose'.split(' '));
+function keywords(text, n = 14) {
+  const freq = {};
+  for (const w of text.toLowerCase().match(/[a-z][a-z'-]{4,}/g) || []) if (!STOP.has(w)) freq[w] = (freq[w] || 0) + 1;
+  return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, n).map(([w]) => w[0].toUpperCase() + w.slice(1));
+}
+const SPK = [['Speaker 1', '#4b5563'], ['Speaker 2', '#c0267a'], ['Speaker 3', '#0f7fb5']];
+const DECOY_KW = ['Vendor consolidation', 'Procurement', 'Implementation cost', 'Timeline', 'Legal review', 'Onboarding', 'Regional rollout', 'Steering committee', 'Dashboard', 'Q4 close'];
+function renderTx(pos = {}) {
+  const t = txFor(cur), ch = book._ch[cur];
+  const av = p => `<span class="av" style="background:${p[1]}">S</span>`;
+  const seg = (p, ts, text, k) => `<div class="seg"${k != null ? ` data-k="${k}"` : ''}><div class="who">${av(p)}${p[0]}<span class="ts">${ts}</span></div><div class="txt">${text}</div></div>`;
+  let segs, kws, share = [0, 0, 0];
+  if (hidden) { segs = TX_DECOY.map((line, j) => seg(SPK[j % 2], fmtT(j * 14 + 3), line)).join(''); kws = DECOY_KW; share = [55, 45, 0]; }
+  else {
+    let quoteSpeaker = 1;                       // narration -> Speaker 1; dialogue alternates between 2 and 3
+    segs = ch.paras.map((p, k) => {
+      if (p.h) return `<div class="seg topic" data-k="${k}">${esc(p.t)}</div>`;
+      let who = 0;
+      if (/^[“"‘']/.test(p.t)) { who = quoteSpeaker; quoteSpeaker = quoteSpeaker === 1 ? 2 : 1; }
+      share[who] += p.t.length;
+      return seg(SPK[who], fmtT((p.off - ch.start) / CPS), esc(p.t), k);
+    }).join('');
+    kws = keywords(ch.paras.map(p => p.t).join(' '));
+  }
+  const tot = share.reduce((a, b) => a + b, 0) || 1;
+  const spk = share.map((v, i) => [SPK[i][0], Math.round(v / tot * 100)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  $('txread').innerHTML = `<div class="txhead">
+      <div class="tt"><h1>${esc(t.title)}</h1><span style="font-size:22px;color:#6b7280;padding-top:10px">&middot;&middot;&middot;</span></div>
+      <div class="txmeta"><span><span class="dot">M</span>My Workspace</span><span>&#9636; ${t.when}</span><span>&#9719; ${Math.max(1, Math.round(t.dur / 60))} min</span><span class="bar"></span><span>&#10697; Copy summary</span></div>
+      <div class="txtabs"><span>Summary</span><span>My notes</span><span class="on">Transcript</span><span class="edit">&#9998;&nbsp; Edit transcript</span></div>
+      <div class="kw"><h4>Keywords</h4><p>${kws.join(', ')}</p><h4>Speakers</h4><p>${spk.map(x => `${x[0]} (${x[1]}%)`).join(', ')}</p></div></div>
+    <div class="tbody">${segs}</div>
+    <div class="player">
+      <div class="wave" id="wave"><div class="trk"></div><div class="fill" id="waveFill"></div><div class="knob" id="waveKnob"></div></div>
+      <div class="ptimes"><span id="tmCur">00:00</span><span id="tmDur">${fmtT(t.dur)}</span></div>
+      <div class="pctl">
+        <button id="back15" title="Back 5 seconds">&#8634;</button>
+        <button class="play" id="playBtn" title="Play (P)">${playing ? '&#10074;&#10074;' : '&#9654;'}</button>
+        <button id="fwd15" title="Forward 5 seconds">&#8635;</button>
+        <select id="speed" title="Playback speed">${[0.75, 1, 1.25, 1.5, 2].map(v => `<option value="${v}"${v === speed ? ' selected' : ''}>${v}x</option>`).join('')}</select>
+        <span class="sp"></span><button title="Speakers">&#9834;</button><button title="Comment">&#9993;&#xFE0E;</button><button title="Add image">&#9635;</button>
+      </div>
+    </div>`;
+  placeScroll(pos);
+  renderRight();
+}
+function updatePlayer(off) {
+  const ch = book._ch[cur], tm = $('tmCur'); if (!tm) return;
+  const f = Math.max(0, Math.min(1, (off - ch.start) / Math.max(1, ch.end - ch.start)));
+  tm.textContent = fmtT((off - ch.start) / CPS);
+  $('waveFill').style.width = $('waveKnob').style.left = (f * 100).toFixed(2) + '%';
+  let k = 0; while (k + 1 < ch.paras.length && ch.paras[k + 1].off <= off) k++;
+  const now = $('txread').querySelector(`[data-k="${k}"]`), old = $('txread').querySelector('.seg.now');
+  if (old !== now) { old?.classList.remove('now'); now?.classList.add('now'); }
+}
+function setPlaying(on) {
+  playing = !!(on && book && mode === 'tx' && !hidden);
+  const b = $('playBtn'); if (b) b.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+  if (playing) { playOff = curOffset(); if (playOff >= book._ch[cur].end - 1) playOff = book._ch[cur].start; lastT = performance.now(); requestAnimationFrame(tick); }
+  else if (book) { updateStatus(); savePos(); }
+}
+function tick(t) {                               // "playback" = auto-scroll at the chosen speed
+  if (!playing) return;
+  playOff += CPS * speed * Math.min(0.1, (t - lastT) / 1000); lastT = t;
+  if (playOff >= book._ch[cur].end - 1) {
+    if (cur >= book._ch.length - 1) return setPlaying(false);
+    openMail(cur + 1); playOff = book._ch[cur].start;
+  } else { scrollToOffset(playOff, pane().clientHeight * 0.3); updateStatus(); }
+  requestAnimationFrame(tick);
+}
+let rtab = 'comments';
+function renderRight() {
+  document.querySelectorAll('#rtabs [data-r]').forEach(s => s.classList.toggle('on', s.dataset.r === rtab));
+  if (rtab === 'comments' || !book) {
+    $('rbody').innerHTML = `<div class="empty2"><div class="art"><i></i><i></i></div><b>No comments yet</b><p>Highlight a section of the transcript to share thoughts, feedback, or ideas with your team.</p></div>`;
+    return;
+  }
+  const ch = book._ch[cur], items = hidden ? TX_DECOY.slice(0, 5).map((l, j) => [j * 70, l.split(/[,.—]/)[0]]) :
+    ch.paras.filter((p, k) => p.h || k % 8 === 0).slice(0, 40).map(p => [(p.off - ch.start) / CPS, p.t.split(/[,.;:!?]/)[0].slice(0, 70)]);
+  $('rbody').innerHTML = `<div class="outl">${items.map(([s2, l]) => `<div data-s="${s2}"><small>${fmtT(s2)}</small>${esc(l)}</div>`).join('')}</div>`;
+}
+$('rtabs').onclick = e => { const t = e.target.closest('[data-r]'); if (t) { rtab = t.dataset.r; renderRight(); } };
+$('rbody').onclick = e => { const d = e.target.closest('[data-s]'); if (d && book && !hidden) goToOffset(book._ch[cur].start + +d.dataset.s * CPS); };
+const renderBody = pos => mode === 'tx' ? renderTx(pos) : renderMail(pos);
+function setMode(m) {
+  const off = book && !hidden ? curOffset() : null;
+  setPlaying(false);
+  mode = m; localStorage.setItem('work-mode-view', m);
+  document.body.classList.toggle('tx', m === 'tx');
+  $('appname').textContent = m === 'tx' ? 'Transcribe' : 'Mail';
+  if (!book) { document.title = m === 'tx' ? 'My Conversations' : 'Mail - Inbox'; return; }
+  m === 'tx' ? renderTxList() : renderList();
+  renderBody(off !== null ? { off } : {});
 }
 
 function openMail(i, pos = {}) {
   if (!book || i < 0 || i >= book.sheets.length) return;
   cur = i;
   book.read = [...new Set([...(book.read || []), i])];
-  renderList(); renderMail(pos);
-  document.querySelector('.item.on')?.scrollIntoView({ block: 'nearest' });
-  $('read').focus({ preventScroll: true });
+  if (mode === 'tx') { renderTxList(); renderTx(pos); } else { renderList(); renderMail(pos); }
+  $(mode === 'tx' ? 'txitems' : 'items').querySelector('.item.on')?.scrollIntoView({ block: 'nearest' });
+  pane().focus({ preventScroll: true });
   savePos();
 }
 
@@ -652,21 +1036,70 @@ $('recent').onclick = async e => {
   openBook(await DB.get(item.dataset.id));
 };
 $('items').onclick = e => { const it = e.target.closest('.item'); if (it) openMail(+it.dataset.i); };
-$('search').addEventListener('keydown', e => {
+function jumpKey(e) {
   if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); return; }
   if (e.key !== 'Enter' || !book) return;
   const v = e.target.value.trim().toLowerCase();
   let m;
   if ((m = /^(\d+(?:\.\d+)?)\s*%$/.exec(v))) goToOffset(Math.min(100, +m[1]) / 100 * book._chars);
-  else if ((m = /^(?:loc(?:ation)?|l)\.?\s*(\d+)$/.exec(v))) goToOffset((+m[1] - 1) * LOC_CHARS);
+  else if ((m = /^(?:loc(?:ation)?|l)\.?\s*(\d+)$/.exec(v))) goToOffset(offAtLoc(+m[1]));
   else if ((m = /^(?:p(?:age|g)?\.?\s*)?(\d+|[ivxlcdm]+)$/.exec(v))) {
     if (book._marks.length) goToPage(m[1]);
     else if (/^\d+$/.test(m[1])) goToOffset((+m[1] - 1) * LOC_CHARS);   // no print pages: treat as a location
     else return;
   } else return;
   e.target.value = ''; e.target.blur();
-});
+}
+$('search').addEventListener('keydown', jumpKey);
+$('search2').addEventListener('keydown', jumpKey);
 $('read').addEventListener('scroll', () => { savePos(); updateStatus(); });
+$('txread').addEventListener('scroll', () => { savePos(); if (!playing) updateStatus(); });
+$('txread').addEventListener('wheel', () => { if (playing) setPlaying(false); }, { passive: true });
+$('txread').addEventListener('click', e => {
+  if (!book) return;
+  if (e.target.closest('#playBtn')) return setPlaying(!playing);
+  const ch = book._ch[cur], w = e.target.closest('#wave');
+  const skip = e.target.closest('#back15') ? -5 : e.target.closest('#fwd15') ? 5 : 0;
+  if (skip) return goToOffset(Math.max(ch.start, Math.min(ch.end - 1, (playing ? playOff : curOffset()) + skip * CPS)));
+  if (w) { const r = w.getBoundingClientRect(); return goToOffset(ch.start + (e.clientX - r.left) / r.width * (ch.end - ch.start)); }
+  const ts = e.target.closest('.ts'), sg = ts && ts.closest('[data-k]');
+  if (sg) goToOffset(ch.paras[+sg.dataset.k].off);
+});
+$('txread').addEventListener('change', e => { if (e.target.id === 'speed') { speed = +e.target.value; localStorage.setItem('work-mode-speed', speed); } });
+$('txitems').onclick = e => { const it = e.target.closest('.item'); if (it) { setPlaying(false); openMail(+it.dataset.i); } };
+$('importBtn2').onclick = showDialog;
+$('zoom2').onchange = e => { $('zoom').value = e.target.value; $('zoom').onchange({ target: $('zoom') }); };
+
+// --- match your Kindle ---
+let kOff = 0;
+$('stLeft').onclick = () => {
+  if (!book || hidden) return;
+  setPlaying(false);
+  kOff = curOffset();
+  const k = book.kindle || {};
+  ['kPage', 'kPages', 'kLoc', 'kLocs'].forEach(id => $(id).value = '');
+  $('kPage').placeholder = pageAt(kOff) ?? ''; $('kPages').placeholder = book._lastPage ?? '';
+  $('kLoc').placeholder = locAt(kOff); $('kLocs').placeholder = book._locs;
+  if (k.pages) $('kPages').value = k.pages;
+  if (k.locs) $('kLocs').value = k.locs;
+  const n = (k.pageAnchors || []).length + (k.locAnchors || []).length;
+  $('kInfo').textContent = n ? `${n} spot${n > 1 ? 's' : ''} matched` : '';
+  $('kcal').classList.add('show'); $('kPage').focus();
+};
+const kHide = () => { $('kcal').classList.remove('show'); pane().focus({ preventScroll: true }); };
+$('kCancel').onclick = kHide;
+$('kClear').onclick = () => { delete book.kindle; buildIndex(); updateStatus(); savePos(); kHide(); };
+$('kSave').onclick = () => {
+  const num = id => { const v = parseInt($(id).value, 10); return v > 0 ? v : null; };
+  const k = book.kindle = book.kindle || {};
+  k.pageAnchors = k.pageAnchors || []; k.locAnchors = k.locAnchors || [];
+  const add = (list, n) => { const i = list.findIndex(a => Math.abs(a.off - kOff) < 300); const a = { off: kOff, n }; i >= 0 ? list[i] = a : list.push(a); };
+  if (num('kPage')) add(k.pageAnchors, num('kPage'));
+  if (num('kLoc')) add(k.locAnchors, num('kLoc'));
+  k.pages = num('kPages') || undefined; k.locs = num('kLocs') || undefined;
+  buildIndex(); updateStatus(); savePos(); kHide();
+};
+$('kcal').addEventListener('keydown', e => { if (e.key === 'Enter') $('kSave').click(); if (e.key === 'Escape') kHide(); });
 $('markBtn').onclick = () => {
   if (!book) return;
   const r = new Set(book.read || []); r.has(cur) ? r.delete(cur) : r.add(cur);
@@ -676,6 +1109,7 @@ $('zoom').onchange = e => {
   const off = book && !hidden ? curOffset() : null;
   document.documentElement.style.setProperty('--body-size', e.target.value + 'px');
   localStorage.setItem('work-mode-zoom', e.target.value);
+  $('zoom2').value = e.target.value;
   if (off !== null) scrollToOffset(off);
   updateStatus();
 };
@@ -685,16 +1119,20 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if ($('scrim').classList.contains('show')) { closeDialog(); return; }
     if (!book) return;
+    setPlaying(false);
     if (!hidden) book.pos = { sheet: cur, off: curOffset() };
     hidden = !hidden;
-    renderMail(hidden ? {} : { off: book.pos.off });
+    renderBody(hidden ? {} : { off: book.pos.off });
     return;
   }
   if (!book || $('scrim').classList.contains('show')) return;
-  if (e.key === '/') { e.preventDefault(); $('search').focus(); return; }
-  if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); openMail(cur + 1); }
-  if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); openMail(cur - 1); }
-  if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key) && document.activeElement !== $('read')) $('read').focus({ preventScroll: true });
+  if (mode === 'tx' && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); return setPlaying(!playing); }
+  if ((e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); return setMode(mode === 'tx' ? 'mail' : 'tx'); }
+  if (playing && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) setPlaying(false);
+  if (e.key === '/') { e.preventDefault(); $(mode === 'tx' ? 'search2' : 'search').focus(); return; }
+  if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); setPlaying(false); openMail(cur + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); setPlaying(false); openMail(cur - 1); }
+  if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key) && document.activeElement !== pane()) pane().focus({ preventScroll: true });
 });
 
 /* ---------------- start ---------------- */
@@ -702,6 +1140,9 @@ document.addEventListener('keydown', e => {
   const z = localStorage.getItem('work-mode-zoom');
   if (z && $('zoom').querySelector(`option[value="${z}"]`)) { $('zoom').value = z; document.documentElement.style.setProperty('--body-size', z + 'px'); }
   $('read').innerHTML = '<div class="empty"><div>&#9993;<br>Select an item to read</div></div>';
+  $('txread').innerHTML = '<div class="empty"><div>&#127908;<br>Select a recording</div></div>';
+  $('zoom2').value = $('zoom').value;
+  setMode(mode);
   const last = localStorage.getItem('work-mode-last');
   const b = last && await DB.get(last).catch(() => null);
   if (b) openBook(b); else showDialog();
