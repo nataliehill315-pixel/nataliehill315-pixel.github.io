@@ -590,8 +590,17 @@ const DECOY = [
   'On the records you asked about — those go through the clerk, and I believe the turnaround is about ten business days. I will check on the status of your request.',
   'Best number to reach me is the cell below. Talk soon.'];
 
-const MEETINGS = ['Weekly ops sync', 'Vendor review call', 'Customer research interview', 'Q4 planning session',
-  'Leadership offsite', 'Process walkthrough', 'Project kickoff', 'Budget review'];
+// Generic recording names. Each kind keeps its own running number ("Conversation 3", "Call recording 15").
+const REC_NAMES = ['Conversation', 'Call recording', 'Recording', 'Phone call', 'Voice memo'];
+function recName(i) {
+  const rb = rng(book.title.length * 17 + 3), base = REC_NAMES.map(() => 1 + Math.floor(rb() * 20));
+  const counts = REC_NAMES.map(() => 0);
+  for (let j = 0; ; j++) {
+    const k = Math.floor(rng(j * 7 + 11)() * REC_NAMES.length);
+    if (j === i) return `${REC_NAMES[k]} ${base[k] + counts[k]}`;
+    counts[k]++;
+  }
+}
 const TX_DECOY = [
   'Okay, I think everyone is here. Let us get started — we have a lot to get through today.',
   'Sure. So the first thing is the vendor consolidation. We are down to three finalists and procurement wants a decision by the fifteenth.',
@@ -675,7 +684,7 @@ function txFor(i) {                  // stable fake recording details for chapte
   const ch = book._ch[i], age = Math.floor(i / 2), day = new Date(Date.now() - age * 86400000);
   const h = 9 + Math.floor(r() * 8), m = [0, 0, 15, 30, 30, 45][Math.floor(r() * 6)];
   return {
-    title: `${pick(rng(book.title.length * 17 + 3), MEETINGS)} — Part ${i + 1}`, people,
+    title: recName(i), people,
     when: (age === 0 ? 'Today' : age === 1 ? 'Yesterday' : day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + ` at ${(h - 1) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`,
     date: day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + `, ${(h - 1) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`,
     short: age === 0 ? 'Today' : age === 1 ? 'Yesterday' : day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
